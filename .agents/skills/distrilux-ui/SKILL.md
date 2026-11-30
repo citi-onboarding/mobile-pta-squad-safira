@@ -1,6 +1,6 @@
 ---
 name: distrilux-ui
-description: Build or review a screen, a component, or any visual change of the DistriLux manager app following the brand rules of the web repository's DESIGN.md and the app's tokens in src/styles/tokens.json — token classes instead of raw values, loading, empty and error states, Portuguese copy in the brand voice, touch and screen-reader accessibility, and every element of the client's prototype. Before any visual work it reads DESIGN.md from the sibling web repository and reports colors that drifted from the app's tokens. Use whenever a task touches what people see in the app. It covers only the interface; the workflow steps stay with the citi-* skills.
+description: Build or review a screen, a component, or any visual change of the DistriLux manager app with the brand rules of the web DESIGN.md and the tokens in src/styles/tokens.json. Before any visual work it reads DESIGN.md from the web develop branch and reports tokens that drifted. Use whenever a task touches what people see in the app; the workflow steps stay with the citi-* skills.
 argument-hint: "[tela, componente ou caminho do arquivo]"
 ---
 
@@ -28,29 +28,27 @@ inside the steps they drive, and never replaces or skips them:
 | Gates               | `citi-verify-scope`                     | the visual pass below, before the gates                      |
 | Review              | `citi-review-change`                    | the interface review below, beside the repository rules      |
 
-The `unslop` and `impeccable` skills only polish. When one of their suggestions
-contradicts the brand rules, the brand rules win: report the conflict, do not
-apply it.
+When a design or polish skill suggests something that contradicts the brand
+rules, the brand rules win: report the conflict, do not apply it.
 
 ## Step 1 — find the brand source
 
 Do this first, every time, before reading or writing any screen.
 
-1. Look for `../web-pta-squad-safira/DESIGN.md` (the web repository cloned next
-   to this one, as the squad keeps them).
-2. **If it exists**, it is the source of every brand rule. Read Overview,
-   Colors, Typography, Shapes, Components (and its States), Do's and Don'ts,
-   Money, Accessibility and Voice. Then run the drift check (step 2).
-3. **If it does not exist there**, ask before giving up: "Não achei o
-   `DESIGN.md` do web ao lado deste repositório. O `web-pta-squad-safira`
-   está clonado em outro lugar? Se estiver, me passa o caminho da pasta."
-   If the person gives a path, read `DESIGN.md` from it and run the drift
+The source is `DESIGN.md` on the `develop` branch of `web-pta-squad-safira`,
+never whatever branch a local clone has checked out.
+
+1. If the web repository is cloned next to this one, read it from `develop`:
+   `git -C ../web-pta-squad-safira fetch origin develop` and then
+   `git -C ../web-pta-squad-safira show origin/develop:DESIGN.md`.
+2. Otherwise read it from GitHub:
+   `gh api repos/citi-onboarding/web-pta-squad-safira/contents/DESIGN.md?ref=develop -H "Accept: application/vnd.github.raw"`.
+3. If neither works, stop and ask: "Não consegui ler o `DESIGN.md` do
+   `develop` do web, nem no clone ao lado nem pelo GitHub. Você consegue me
+   passar o caminho de um clone atualizado?" Do not build from memory.
+4. Read Overview, Colors, Typography, Shapes, Layout, Components (and its
+   States), Do's and Don'ts, Money, Accessibility and Voice. Then run the drift
    check (step 2).
-4. **Only when the person says the web repository is not on this computer**,
-   tell them: "Vou usar o resumo de reserva da skill, que pode estar
-   desatualizado. Para ler a versão atual, clone o `web-pta-squad-safira`
-   (de preferência na mesma pasta que este)." Then use the reserve summary
-   below and go on.
 
 Never copy `DESIGN.md` into this repository: a copy stops following the source.
 
@@ -73,8 +71,16 @@ has no dark theme) with `src/styles/tokens.json`, pair by pair:
 | `danger.DEFAULT` | `error`              |
 | `danger.surface` | `error-surface`      |
 
-Also compare the typeface (`typography` in `DESIGN.md`, `fontFamily` in
-`tokens.json`) and the corner (`rounded.tile`, `radius` in `tokens.json`).
+Also compare:
+
+- **Typeface:** the `fontFamily` of `typography` in `DESIGN.md` is a family
+  (`Inter`); `tokens.json` holds one face per weight (`Inter_600SemiBold`).
+  Compare the family only, then check that every `fontWeight` used in
+  `typography` has a face in `tokens.json`, and report each missing weight.
+- **Corner:** `rounded.tile` against `radius.sm`, `radius.md` and `radius.lg`.
+  `radius.full` is the exception for round elements, such as a spinner, and is
+  not compared.
+
 A value such as `{colors.capibaribe}` points to that palette color.
 
 - **All equal:** say nothing and go on.
@@ -86,26 +92,6 @@ A value such as `{colors.capibaribe}` points to that palette color.
   DistriLux tokens"), with the token tests in `src/styles/__tests__/` updated
   first. Ask the person whether to open that change now or go on with the
   current values.
-
-## Reserve summary
-
-Use only when `DESIGN.md` is not available. It is the part of the identity
-that matters on the app, as approved on 2026-11-26:
-
-- Colors come from the palette: Marinho, Azul Capibaribe, Celeste, Bruma,
-  Porcelana, Névoa, Ardósia, and Pitanga for errors only. There is no green or
-  yellow: states are told apart by fill, outline, icon and text, never by
-  color alone.
-- Text in Inter. Corners 4 px, like the edge of a tile; no pills or large
-  radii, except round elements such as a spinner.
-- Every region that loads data has a loading, an empty and an error state; the
-  error state offers "Tentar de novo".
-- Money always as `R$ 1.234,56`, negatives included; dates as `DD/MM/AAAA`
-  in Recife time.
-- Copy in Brazilian Portuguese, short, in sentence case, with the prototype's
-  words; uppercase only in small captions of numbers.
-- The tile drawing appears only on identity moments (opening, empty states),
-  never behind text, lists, numbers or forms.
 
 ## Before touching a screen
 
@@ -127,8 +113,11 @@ that matters on the app, as approved on 2026-11-26:
   reuse it. `AGENTS.md` §"Architecture rules" (R2–R4, R6) and
   §"Repository conventions" own the placement rules.
 - Style only with the NativeWind classes the tokens create (`bg-brand`,
-  `text-ink-muted`, `border-border`, `bg-danger-surface`, `font-semibold`,
-  `rounded-md`). Raw values are a bug (R6). For a native API that takes a value,
+  `text-ink-muted`, `border-border`, `bg-danger-surface`, `font-sans-semibold`,
+  `rounded-md`). Pick an Inter face by its own class (`font-sans-medium`), never
+  with Tailwind's `font-medium` or `font-semibold`: those also set a weight,
+  which Android may draw over the face as a synthetic bold or in the system
+  font. Raw values are a bug (R6). For a native API that takes a value,
   import it from `src/styles/tokens.ts`.
 - No dark theme: the app keeps the light appearance (`userInterfaceStyle` in
   `app.json`). Do not add `dark:` classes until a dark set exists in the
@@ -138,7 +127,8 @@ that matters on the app, as approved on 2026-11-26:
   `formatMoney` (cents in, `Intl` pt-BR BRL out) and `formatDateTime`
   (America/Recife) — never format inline.
 - Accessibility: every pressable has `accessibilityRole` and a name
-  (its text or `accessibilityLabel`); touch targets at least 44 × 44; errors
+  (its text or `accessibilityLabel`); touch targets follow `touch-target` in
+  `DESIGN.md` Layout; errors
   are announced with text, never color alone; decorative images are hidden
   from the screen reader.
 - Interface copy keeps the prototype's words. Never invent numbers, names or
@@ -162,7 +152,7 @@ that matters on the app, as approved on 2026-11-26:
 
 When asked to review a screen or a diff for the interface, report findings in
 Portuguese, most serious first, each with `arquivo:linha` and the brand rule it
-breaks (the `DESIGN.md` section, or the reserve summary item): a raw value
+breaks (the `DESIGN.md` section): a raw value
 instead of a token, a hand-made copy of a shared component, a missing
 loading/empty/error state, copy that leaves the prototype or the voice, red
 used for something that is not an error, a control without an accessible name.
