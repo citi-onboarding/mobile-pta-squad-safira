@@ -1,5 +1,7 @@
 import { ActivityIndicator, Pressable, Text } from "react-native";
 
+import { colors } from "@/styles/tokens";
+
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 
 export type ButtonProps = {
@@ -16,6 +18,13 @@ const container: Record<ButtonVariant, string> = {
   primary: "bg-brand active:bg-brand-dark",
   secondary: "bg-surface border border-brand active:bg-background",
   ghost: "bg-transparent",
+};
+
+// The spinner takes a color prop, not a class, so it reads the raw tokens.
+const spinner: Record<ButtonVariant, string> = {
+  primary: colors.ink.inverse,
+  secondary: colors.brand.DEFAULT,
+  ghost: colors.brand.DEFAULT,
 };
 
 const label: Record<ButtonVariant, string> = {
@@ -46,9 +55,12 @@ export function Button({
       } ${isInactive ? "opacity-50" : ""}`}
     >
       {loading ? (
-        <ActivityIndicator testID={testID ? `${testID}-loading` : undefined} />
+        <ActivityIndicator
+          color={spinner[variant]}
+          testID={testID ? `${testID}-loading` : undefined}
+        />
       ) : (
-        <Text className={`font-medium text-base ${label[variant]}`}>
+        <Text className={`font-sans-medium text-base ${label[variant]}`}>
           {text}
         </Text>
       )}

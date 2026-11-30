@@ -23,7 +23,7 @@ export function ExampleScreen() {
       contentContainerClassName="grow justify-center gap-4 p-6"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
-      <Text className="font-semibold text-2xl text-ink">
+      <Text className="font-sans-semibold text-2xl text-ink">
         Boilerplate Mobile
       </Text>
       <Text className="font-sans text-base text-ink-muted">
@@ -47,7 +47,7 @@ export function ExampleScreen() {
           </View>
         ) : (
           <View className="gap-2">
-            <Text className="font-medium text-lg text-ink">
+            <Text className="font-sans-medium text-lg text-ink">
               {truncate(post?.title ?? "", 40)}
             </Text>
             <Text className="font-sans text-sm text-ink-muted">

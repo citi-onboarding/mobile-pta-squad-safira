@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   checkAgentSkills,
   checkCitiSkills,
+  checkNoDuplicatedRules,
   checkOpenspecSkills,
   claudeSkillsDir,
   readFrontMatter,
@@ -270,6 +271,48 @@ describe("checkOpenspecSkills", () => {
   });
 });
 
+describe("skills authored outside the citi- prefix", () => {
+  it("mirrors every authored skill and leaves the OpenSpec ones alone", () => {
+    const root = makeRepo({ citi: ["citi-playbook", "distrilux-ui"] });
+
+    const names = syncMirror({ root, mode: "copy" }).map(({ name }) => name);
+
+    assert.deepEqual(names, ["citi-playbook", "distrilux-ui"]);
+    assert.ok(
+      fs.existsSync(
+        path.join(claudeSkillsDir(root), "distrilux-ui", "SKILL.md"),
+      ),
+    );
+  });
+
+  it("reports a missing mirror of a skill outside the citi- prefix", () => {
+    const root = makeRepo({ citi: ["citi-playbook", "distrilux-ui"] });
+    syncMirror({ root, mode: "copy" });
+    fs.rmSync(path.join(claudeSkillsDir(root), "distrilux-ui"), {
+      recursive: true,
+    });
+
+    const problems = problemsOf(root);
+    assert.equal(problems.length, 1);
+    assert.ok(problems[0].includes("distrilux-ui"));
+  });
+
+  it("reports a rule copied from AGENTS.md into a skill outside the citi- prefix", () => {
+    const root = makeRepo({ citi: ["citi-playbook", "distrilux-ui"] });
+    const rule =
+      "- **R6** — colors, fonts, and radii come from the tokens file; no literal hex values.";
+    fs.writeFileSync(path.join(root, "AGENTS.md"), `# Rules\n\n${rule}\n`);
+    fs.appendFileSync(
+      path.join(root, ".agents", "skills", "distrilux-ui", "SKILL.md"),
+      `${rule}\n`,
+    );
+
+    const { problems } = checkNoDuplicatedRules({ root });
+    assert.equal(problems.length, 1);
+    assert.ok(problems[0].includes("distrilux-ui"));
+  });
+});
+
 describe("this repository", () => {
   it("passes every agent skills check", () => {
     assert.deepEqual(checkAgentSkills({ root: repoRoot }).problems, []);
@@ -281,7 +324,7 @@ describe("this repository", () => {
       encoding: "utf8",
     });
 
-    assert.doesNotMatch(tracked, /citi-/);
+    assert.doesNotMatch(tracked, /citi-|distrilux-ui/);
     assert.match(tracked, /openspec-/);
   });
 });
