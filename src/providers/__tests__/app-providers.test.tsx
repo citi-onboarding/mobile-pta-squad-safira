@@ -5,6 +5,8 @@ import { Text } from "react-native";
 
 import { TEST_METRICS, render, screen, waitFor } from "@test/render";
 
+import { colors } from "@/styles/tokens";
+
 import { AppProviders } from "../app-providers";
 
 /**
@@ -39,7 +41,9 @@ describe("AppProviders", () => {
     await mount();
 
     await waitFor(() =>
-      expect(SystemUI.setBackgroundColorAsync).toHaveBeenCalledWith("#F1F5FC"),
+      expect(SystemUI.setBackgroundColorAsync).toHaveBeenCalledWith(
+        colors.background,
+      ),
     );
   });
 

@@ -56,7 +56,7 @@ Make the manager app open and read as the same product as the web portal: the te
 
 ## Usage
 
-- Use the utility classes fed by the tokens (`bg-brand`, `text-ink-muted`, `border-border`, `bg-danger-surface`, `font-semibold`); never write a hex value in a component (rule R6).
+- Use the utility classes fed by the tokens (`bg-brand`, `text-ink-muted`, `border-border`, `bg-danger-surface`, `font-sans-semibold`); never write a hex value in a component (rule R6).
 - To see the icon and splash: `pnpm install`, then `npx expo run:android` or `npx expo run:ios`.
 
 ## Implementation notes

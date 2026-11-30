@@ -29,3 +29,10 @@
 - [x] 5.2 Run `pnpm verify` (typecheck, lint, tests, tooling tests, strict OpenSpec validation, skills check) and `pnpm doctor`.
 - [x] 5.3 Write `docs/changes/add-design-system.md`.
 - [ ] 5.4 Developer checks the icon and splash in a native build.
+
+## 6. Review fixes of pull request #6
+
+- [x] 6.1 Name the Inter faces `font-sans-light`, `font-sans-medium` and `font-sans-semibold`, so no class sets a face and a weight together
+- [x] 6.2 Color the button spinner with the inverse text on the primary button and the brand color on the others
+- [x] 6.3 Read the icon and splash backgrounds from the `brand.dark` token through `app.config.js` (R6)
+- [x] 6.4 Check the splash logo size and read the background token in the provider test

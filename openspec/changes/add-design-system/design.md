@@ -32,7 +32,7 @@ The brand has no green or yellow; states are told apart by fill, outline, icon a
 
 ### D3. Inter from `@expo-google-fonts/inter`
 
-Same weights as before (300, 400, 500, 600), so `font-light`, `font-sans`, `font-medium` and `font-semibold` keep their meaning. The package loads the files through `expo-font` at runtime: no config plugin and no native change for the typeface. Rejected: embedding the font through the `expo-font` config plugin; it saves the first-load wait but forces a native build for every font change, and the splash already covers the load.
+Same weights as before (300, 400, 500, 600). Each face has its own class, `font-sans-light`, `font-sans`, `font-sans-medium` and `font-sans-semibold`, and never Tailwind's `font-light`/`font-medium`/`font-semibold`: those also set a font weight, and Android may draw a weight on top of a single-face font as a synthetic bold or in the system font. The package loads the files through `expo-font` at runtime: no config plugin and no native change for the typeface. Rejected: embedding the font through the `expo-font` config plugin; it saves the first-load wait but forces a native build for every font change, and the splash already covers the load.
 
 ### D4. Corners
 

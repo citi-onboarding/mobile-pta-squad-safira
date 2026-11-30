@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { describe, it } from "node:test";
+import { createRequire } from "node:module";
 import { inflateSync } from "node:zlib";
 
 /**
@@ -9,11 +10,15 @@ import { inflateSync } from "node:zlib";
  * config and in the images themselves.
  */
 
-const MARINHO = "#0E2A5C";
-
 const root = new URL("../../", import.meta.url);
-const appJson = JSON.parse(fs.readFileSync(new URL("app.json", root), "utf8"));
-const { expo } = appJson;
+const require = createRequire(import.meta.url);
+const tokens = require("../../src/styles/tokens.json");
+const MARINHO = tokens.colors.brand.dark;
+const appJsonText = fs.readFileSync(new URL("app.json", root), "utf8");
+const appJson = JSON.parse(appJsonText);
+// Expo reads app.config.js, which adds the token colors to app.json (R6).
+const appConfig = require("../../app.config.js");
+const { expo } = { expo: appConfig({ config: appJson.expo }) };
 
 function image(name) {
   return new URL(`assets/images/${name}`, root);
@@ -98,6 +103,7 @@ describe("brand icon and splash", () => {
     for (const [name, size] of [
       ["icon.png", 1024],
       ["adaptive-icon.png", 1024],
+      ["splash-icon.png", 1024],
       ["favicon.png", 48],
     ]) {
       const { width, height } = readPng(image(name));
@@ -118,6 +124,12 @@ describe("brand icon and splash", () => {
       const corner = readPng(image(name)).corner();
       assert.equal(corner[3], 0, `${name} corner must be transparent`);
     }
+  });
+});
+
+describe("brand colors in the app config", () => {
+  it("keeps literal colors out of app.json (R6)", () => {
+    assert.doesNotMatch(appJsonText, /#[0-9a-fA-F]{3,8}\b/);
   });
 });
 

@@ -1,4 +1,4 @@
-import { colors as colorTokens } from "../tokens";
+import { colors as colorTokens, fontFamily } from "../tokens";
 
 /**
  * The brand rules for color live in the web repository's DESIGN.md
@@ -91,5 +91,34 @@ describe("color tokens", () => {
     expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(
       4.5,
     );
+  });
+});
+
+describe("font tokens", () => {
+  // Tailwind's own font-weight class names. A face named like one of them
+  // would set the face and a weight together, which Android may draw as a
+  // synthetic bold or in the system font.
+  const WEIGHT_NAMES = [
+    "thin",
+    "extralight",
+    "light",
+    "normal",
+    "medium",
+    "semibold",
+    "bold",
+    "extrabold",
+    "black",
+  ];
+
+  it("names each Inter face apart from the font-weight classes", () => {
+    expect(fontFamily).toEqual({
+      "sans-light": ["Inter_300Light"],
+      sans: ["Inter_400Regular"],
+      "sans-medium": ["Inter_500Medium"],
+      "sans-semibold": ["Inter_600SemiBold"],
+    });
+    for (const name of Object.keys(fontFamily)) {
+      expect(WEIGHT_NAMES).not.toContain(name);
+    }
   });
 });

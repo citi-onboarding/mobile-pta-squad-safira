@@ -1,5 +1,7 @@
 import { fireEvent, renderWithProviders, screen } from "@test/render";
 
+import { colors } from "@/styles/tokens";
+
 import { Button } from "../button";
 
 describe("Button", () => {
@@ -39,4 +41,19 @@ describe("Button", () => {
     expect(screen.getByTestId("btn")).toBeBusy();
     expect(screen.getByTestId("btn")).toBeDisabled();
   });
+
+  it.each([
+    ["primary", colors.ink.inverse],
+    ["secondary", colors.brand.DEFAULT],
+    ["ghost", colors.brand.DEFAULT],
+  ] as const)(
+    "colors the %s spinner so it stands out from the button",
+    async (variant, color) => {
+      await renderWithProviders(
+        <Button label="Save" loading variant={variant} testID="btn" />,
+      );
+
+      expect(screen.getByTestId("btn-loading")).toHaveProp("color", color);
+    },
+  );
 });
