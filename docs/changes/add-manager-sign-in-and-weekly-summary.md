@@ -48,8 +48,8 @@ Give the sales manager the first real screens of the app: sign in with the porta
 - `pnpm test:tooling`: 29 tests passed (on a path without spaces; `font-classes` fails on a checkout under a folder with spaces, as `AGENTS.md` warns).
 - `pnpm typecheck`, `pnpm lint` and `pnpm format:check`: no errors or warnings.
 - `openspec validate --all --strict`: passed. `pnpm skills:check`: passed.
-- `expo export --platform web`: passed (routes `/`, `/entrar`). Android and iOS bundled the JavaScript; the Hermes bytecode step could not run in the development environment and is checked by `pnpm build` on a Mac.
-- `pnpm run doctor`: 18 of 21 checks passed; the 3 that need the Expo API could not run without network in the development environment and are checked on a Mac.
+- `pnpm build` (`expo export` on a Mac): Android and iOS Hermes bundles and the web bundle exported; static routes `/` and `/entrar`.
+- `pnpm run doctor` (on a Mac): 20 of 21 checks passed. The one that failed lists six Expo packages one patch version behind the SDK (`expo`, `expo-router`, `expo-asset`, `expo-constants`, `expo-splash-screen`, `@expo/metro-runtime`). They come unchanged from `develop` and were already recorded in FRONT-02 for a separate pull request.
 - Visual review with the `distrilux-ui` skill against `DESIGN.md` (develop of the web repository); fixes in design D11.
 - Manual check on a phone against the local back end: see task 5.3.
 
