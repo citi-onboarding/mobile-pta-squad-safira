@@ -23,6 +23,7 @@ import {
   type WeeklySummaryProblem,
 } from "../hooks/use-weekly-summary";
 import type { SalespersonRevenue, WeeklySummary } from "../types";
+import { RevenueGauge } from "./revenue-gauge";
 
 const PROBLEM_MESSAGES: Record<WeeklySummaryProblem, string> = {
   offline: "Erro ao conectar. Confira a conexão e tente novamente.",
@@ -122,6 +123,10 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
       <Card
         title={`Faturamento da semana · ${formatWeekDay(semana.inicio)} a ${formatWeekDay(semana.fim)}`}
       >
+        <RevenueGauge
+          currentCentavos={summary.faturamentoCentavos}
+          previousCentavos={summary.semanaAnterior.faturamentoCentavos}
+        />
         <Text style={TABULAR} className="font-sans-semibold text-3xl text-ink">
           {formatMoney(summary.faturamentoCentavos)}
         </Text>
