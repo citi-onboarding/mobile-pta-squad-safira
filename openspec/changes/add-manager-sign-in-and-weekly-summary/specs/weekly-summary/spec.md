@@ -51,6 +51,25 @@ The summary SHALL show "Faturamento da semana · {inicio} a {fim}" with the week
 - **WHEN** the variation is `null`
 - **THEN** the summary shows "Sem faturamento na semana anterior para comparar."
 
+### Requirement: Revenue gauge
+
+The revenue of the week SHALL also be drawn as the semicircular gauge of the visual proposal shown to the client: an arc from zero to a scale 25% above the larger of the two weeks' revenue, rounded up to the next R$ 100.000 (never less than R$ 100.000), a needle at this week's revenue, and a mark at the previous week's. The screen reader SHALL read the gauge as "Faturamento da semana comparado à semana anterior", and the numbers SHALL stay written beside it, so the gauge never carries information alone.
+
+#### Scenario: Gauge of a week that grew
+
+- **WHEN** the week has `41234500` cents and the previous week `38000000` cents
+- **THEN** the gauge goes from zero to R$ 600.000, the needle sits at 68,7% of the arc, and the mark at 63,3%
+
+#### Scenario: Weeks without revenue
+
+- **WHEN** both weeks have no revenue
+- **THEN** the gauge goes from zero to R$ 100.000 with the needle and the mark at zero
+
+#### Scenario: Gauge read by a screen reader
+
+- **WHEN** a screen reader reaches the gauge
+- **THEN** it reads "Faturamento da semana comparado à semana anterior"
+
 ### Requirement: Overdue clients
 
 The summary SHALL show "Clientes em atraso" with the number of clients with overdue receivables and "R$ … vencidos" with their overdue amount, as the server sends them.

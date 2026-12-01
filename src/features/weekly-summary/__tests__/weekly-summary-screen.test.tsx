@@ -75,6 +75,16 @@ describe("WeeklySummaryScreen", () => {
       ).toBeOnTheScreen();
     });
 
+    it("shows the gauge of this week against the previous one", async () => {
+      await showSummary(jsonResponse(weeklySummaryResponse()));
+
+      expect(
+        screen.getByLabelText(
+          "Faturamento da semana comparado à semana anterior",
+        ),
+      ).toBeOnTheScreen();
+    });
+
     it("says the growth out loud, not only with the arrow", async () => {
       await showSummary(jsonResponse(weeklySummaryResponse()));
 

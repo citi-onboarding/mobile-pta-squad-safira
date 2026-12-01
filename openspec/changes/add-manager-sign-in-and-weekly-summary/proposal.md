@@ -7,6 +7,7 @@ The manager app still opens the boilerplate example screen. The sales manager (F
 - Sign-in with the same email and password as the portal. Only the sales manager (`GERENTE`) gets in: any other role is signed out right away and sees "Acesso só para a gerência." (US-016).
 - The session is the portal's HttpOnly session cookie, kept by the phone. The app stays signed in after it is closed and reopened, until the session expires (8 hours without use), and the person can sign out.
 - The "Esta semana" summary, read from the portal server (never from the ERP, RN-14): revenue of the week against the previous week (RN-17), clients with overdue receivables, clients at churn risk, revenue by salesperson, and the time of the last ERP sync.
+- The semicircular revenue gauge of the visual proposal shown to the client, approved by the squad manager on 01/12.
 - Pull to refresh, which fetches the numbers from the portal server again and shows the time of the last fetch.
 - Loading, error with retry, offline, and access-denied states.
 - Money and date-time formatters equal to the portal's (`R$ 1.234,56`, America/Recife).
@@ -50,5 +51,4 @@ None. No capability exists yet under `openspec/specs/`.
 - Keeping the last numbers on the device to show them offline (MOB-02). Offline shows only the message.
 - Choosing another week (the app always shows the current one) and the list of overdue clients.
 - The finance role in the app: the API allows it, but the app is for the sales manager only (US-016).
-- The semicircular gauge from the visual proposal shown to the client: possible follow-up, not part of this card.
 - Any change to the back end.

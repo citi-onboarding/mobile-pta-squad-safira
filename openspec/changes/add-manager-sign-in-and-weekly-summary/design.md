@@ -86,6 +86,12 @@ The `distrilux-ui` review of the screens led to these changes inside this task:
 
 Left for a separate change, "update the DistriLux tokens", that needs the squad manager's approval: the `input` border token, Inter 700 with the type scale of DESIGN.md (title-1, title-2, body at 15 px), and the disabled button in Névoa and Ardósia.
 
+### D12. Revenue gauge of the visual proposal
+
+The squad manager approved (01/12) bringing the gauge of the visual proposal shown to the client into the revenue card. It is drawn with `react-native-svg`, already a dependency, with the proposal's geometry: an arc from zero to a scale 25% above the larger week, rounded up to R$ 100.000, a needle for this week, and a mark for the previous week. Colors come from the tokens (R6): the arc in `brand` over `brand.light`, the needle and the mark in `ink`. The scale is a pure function with its own tests; the drawing has one accessible label, and the numbers stay written beside it.
+
+- Rejected: a chart library. One arc does not justify a dependency.
+
 ## Risks / Trade-offs
 
 - [Android may not persist the cookie jar when the app is killed right after signing in] → manual check in consolidation: sign in, close the app from recents, reopen. If it fails, the person signs in again; the back end is unchanged and a follow-up can revisit D1.
