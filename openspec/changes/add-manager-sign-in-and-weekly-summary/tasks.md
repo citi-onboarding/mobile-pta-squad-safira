@@ -19,13 +19,13 @@
 
 ## 3. Green
 
-- [ ] 3.1 Formatters in `src/shared/utils/` exported through the barrel (D6).
-- [ ] 3.2 `credentials: "include"` in `src/services/http/client.ts` and `http://localhost:3001` as the base URL fallback (D1, D8).
-- [ ] 3.3 `QueryClientProvider` in `src/providers/app-providers.tsx` with the app defaults (D2).
-- [ ] 3.4 `auth` feature: service, session hook, sales-manager rule, sign-in screen, offline startup state, and `index.ts` (D3, D4, D5).
-- [ ] 3.5 `weekly-summary` feature: service, hook, screen with the four cards, bars, footer, pull to refresh, and every state, and `index.ts` (D5, D7).
-- [ ] 3.6 Routes: `_layout.tsx` with protected groups, `(auth)/entrar.tsx`, `(app)/_layout.tsx`, `(app)/index.tsx`; remove `src/app/index.tsx` and `src/features/example/` (D3, D9).
-- [ ] 3.7 Run the tests and confirm they pass.
+- [x] 3.1 Formatters in `src/shared/utils/` exported through the barrel (D6).
+- [x] 3.2 `credentials: "include"` in `src/services/http/client.ts` and `http://localhost:3001` as the base URL fallback (D1, D8).
+- [x] 3.3 `QueryClientProvider` in `src/providers/app-providers.tsx` with the app defaults (D2).
+- [x] 3.4 `auth` feature: service, session hook, sales-manager rule, sign-in screen, offline startup state, and `index.ts` (D3, D4, D5).
+- [x] 3.5 `weekly-summary` feature: service, hook, screen with the four cards, bars, footer, pull to refresh, and every state, and `index.ts` (D5, D7).
+- [x] 3.6 Routes: `_layout.tsx` with protected groups, `(auth)/entrar.tsx`, `(app)/_layout.tsx`, `(app)/index.tsx`; remove `src/app/index.tsx` and `src/features/example/` (D3, D9).
+- [x] 3.7 Run the tests and confirm they pass.
 
 ## 4. Refactor
 

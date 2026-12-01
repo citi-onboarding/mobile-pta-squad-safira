@@ -44,10 +44,27 @@ export function mockRoutes(fetchMock: jest.Mock, routes: Routes): void {
   });
 }
 
-/** A request that never gets an answer, to observe a state while it runs. */
+const unanswered = new Set<(reason: Error) => void>();
+
+/**
+ * A request that gets no answer during the test, to observe a state while it
+ * runs. It is aborted once the suite's screens are unmounted, so the client's
+ * timeout timer does not outlive the suite and keep the Jest worker alive.
+ */
 export function pending(): Promise<never> {
-  return new Promise<never>(() => {});
+  const request = new Promise<never>((_, reject) => {
+    unanswered.add(reject);
+  });
+  request.catch(() => undefined);
+  return request;
 }
+
+afterAll(() => {
+  const aborted = new Error("The test ended before the request was answered.");
+  aborted.name = "AbortError";
+  unanswered.forEach((reject) => reject(aborted));
+  unanswered.clear();
+});
 
 /** The rejection `fetch` produces on React Native when there is no network. */
 export function networkFailure(): Error {
