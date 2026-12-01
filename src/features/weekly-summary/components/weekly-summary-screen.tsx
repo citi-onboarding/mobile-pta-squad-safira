@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -8,8 +7,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button } from "@/shared/components";
+import { Button, Card, ErrorBanner } from "@/shared/components";
 import {
+  firstName,
   formatDateTime,
   formatDay,
   formatMoney,
@@ -30,6 +30,9 @@ const PROBLEM_MESSAGES: Record<WeeklySummaryProblem, string> = {
   error: "Não foi possível carregar os números da semana.",
 };
 
+// Numbers keep fixed-width digits, so amounts line up (DESIGN.md).
+const TABULAR = { fontVariant: ["tabular-nums" as const] };
+
 /**
  * "Esta semana": the sales manager's numbers of the current week, read from
  * the portal server (US-016, RN-14, RN-17, RN-20). Pull down to fetch again.
@@ -37,6 +40,7 @@ const PROBLEM_MESSAGES: Record<WeeklySummaryProblem, string> = {
 export function WeeklySummaryScreen() {
   const insets = useSafeAreaInsets();
   const week = useWeeklySummary();
+  const fetchedAt = formatTime(week.fetchedAt);
 
   return (
     <ScrollView
@@ -61,14 +65,22 @@ export function WeeklySummaryScreen() {
           Esta semana
         </Text>
         {week.summary ? (
-          <Text className="mt-1 font-sans text-sm text-ink-muted">
-            {`↓ Puxe para atualizar · atualizado às ${formatTime(week.fetchedAt)}`}
+          <Text
+            accessibilityLabel={`Puxe para atualizar. Atualizado às ${fetchedAt}`}
+            className="mt-1 font-sans text-sm text-ink-muted"
+          >
+            {`↓ Puxe para atualizar · atualizado às ${fetchedAt}`}
           </Text>
         ) : null}
       </View>
 
       {week.isLoading ? (
-        <View className="items-center gap-3 py-12">
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Buscando no servidor do portal…"
+          className="items-center gap-3 py-12"
+        >
           <ActivityIndicator color={colors.brand.DEFAULT} />
           <Text className="font-sans text-base text-ink-muted">
             Buscando no servidor do portal…
@@ -93,12 +105,7 @@ export function WeeklySummaryScreen() {
       ) : null}
 
       {week.refreshFailed ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          className="rounded-md bg-danger-surface px-4 py-3 font-sans text-sm text-danger"
-        >
-          Não foi possível atualizar os números.
-        </Text>
+        <ErrorBanner message="Não foi possível atualizar os números." />
       ) : null}
 
       {week.summary ? <WeekNumbers summary={week.summary} /> : null}
@@ -115,17 +122,17 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
       <Card
         title={`Faturamento da semana · ${formatWeekDay(semana.inicio)} a ${formatWeekDay(semana.fim)}`}
       >
-        <Text className="font-sans-semibold text-3xl text-ink">
+        <Text style={TABULAR} className="font-sans-semibold text-3xl text-ink">
           {formatMoney(summary.faturamentoCentavos)}
         </Text>
         <Variation summary={summary} />
       </Card>
 
       <Card title="Clientes em atraso">
-        <Text className="font-sans-semibold text-3xl text-ink">
+        <Text style={TABULAR} className="font-sans-semibold text-3xl text-ink">
           {String(clientesEmAtraso.quantidade)}
         </Text>
-        <Text className="font-sans text-sm text-ink-muted">
+        <Text style={TABULAR} className="font-sans text-sm text-ink-muted">
           {`${formatMoney(clientesEmAtraso.vencidoCentavos)} vencidos`}
         </Text>
       </Card>
@@ -133,7 +140,10 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
       <Card title="Clientes em risco">
         {clientesEmRisco.calculadoEm ? (
           <>
-            <Text className="font-sans-semibold text-xl text-ink">
+            <Text
+              style={TABULAR}
+              className="font-sans-semibold text-xl text-ink"
+            >
               {`${clientesEmRisco.alto} alto · ${clientesEmRisco.medio} médio`}
             </Text>
             <Text className="font-sans text-sm text-ink-muted">
@@ -157,17 +167,6 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
           : "Dados do ERP ainda não sincronizados."}
       </Text>
     </>
-  );
-}
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View className="gap-1 rounded-md border border-border bg-surface p-4">
-      <Text className="mb-1 font-sans-medium text-sm text-ink-muted">
-        {title}
-      </Text>
-      {children}
-    </View>
   );
 }
 
@@ -195,15 +194,12 @@ function Variation({ summary }: { summary: WeeklySummary }) {
   return (
     <Text
       accessibilityLabel={`${spoken}${comparison}`}
+      style={TABULAR}
       className={`font-sans-medium text-sm ${variation > 0 ? "text-brand" : "text-ink"}`}
     >
       {`${arrow}${comparison}`}
     </Text>
   );
-}
-
-function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? name;
 }
 
 /** One bar per salesperson, as long as their share of the largest revenue. */
@@ -236,14 +232,17 @@ function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
                   ? firstName(entry.vendedorNome)
                   : "Sem vendedor ativo"}
               </Text>
-              <Text className="font-sans-medium text-sm text-ink">
+              <Text
+                style={TABULAR}
+                className="font-sans-medium text-sm text-ink"
+              >
                 {formatMoney(entry.faturamentoCentavos)}
               </Text>
             </View>
-            <View className="h-2 rounded-full bg-brand-light">
+            <View className="h-2 rounded-sm bg-brand-light">
               <View
                 testID="salesperson-bar"
-                className="h-2 rounded-full bg-brand"
+                className="h-2 rounded-sm bg-brand"
                 style={{ width: `${share}%` }}
               />
             </View>

@@ -13,6 +13,9 @@ module.exports = {
   // These aliases must agree with tsconfig.json. Order matters:
   // "@/assets/*" is more specific and has to be evaluated before "@/*".
   moduleNameMapper: {
+    // Metro turns an SVG into a component; Jest gets a stand-in. It must come
+    // before the aliases, or "@/assets/..." would resolve to the raw file.
+    "\\.svg$": "<rootDir>/test/mocks/svg.tsx",
     "^@/assets/(.*)$": "<rootDir>/assets/$1",
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@test/(.*)$": "<rootDir>/test/$1",

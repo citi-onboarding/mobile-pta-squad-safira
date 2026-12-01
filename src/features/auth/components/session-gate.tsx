@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
 import { Button } from "@/shared/components";
+import { colors } from "@/styles/tokens";
 
 import { useSession } from "../hooks/use-session";
 import { CONNECTION_FAILURE_MESSAGE } from "../messages";
@@ -14,7 +15,18 @@ import { CONNECTION_FAILURE_MESSAGE } from "../messages";
 export function SessionGate({ children }: { children: ReactNode }) {
   const session = useSession();
 
-  if (session.isPending) return null;
+  if (session.isPending) {
+    return (
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Conferindo a sessão"
+        className="flex-1 items-center justify-center bg-background"
+      >
+        <ActivityIndicator color={colors.brand.DEFAULT} />
+      </View>
+    );
+  }
 
   if (session.isError) {
     return (

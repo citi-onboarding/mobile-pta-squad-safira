@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -10,23 +9,46 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import logo from "@/assets/images/icon.png";
-import { Button } from "@/shared/components";
+import Logo from "@/assets/images/brand/logo-empilhada.svg";
+import { Button, ErrorBanner, FieldError } from "@/shared/components";
 import { colors } from "@/styles/tokens";
 
 import {
-  useKnownSession,
   signInErrorMessage,
+  useKnownSession,
   useSignIn,
 } from "../hooks/use-session";
 import {
+  INVALID_EMAIL_MESSAGE,
   MANAGER_ONLY_MESSAGE,
   MISSING_EMAIL_MESSAGE,
   MISSING_PASSWORD_MESSAGE,
+  WRONG_CREDENTIALS_MESSAGE,
 } from "../messages";
 
-const inputClass =
-  "min-h-12 rounded-md border border-border bg-surface px-4 py-3 font-sans text-base text-ink";
+type FieldErrors = { email?: string; senha?: string };
+
+// A simple shape check, the same as the portal's; the back end decides whether
+// the account exists.
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function checkFields(email: string, senha: string): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (!email) errors.email = MISSING_EMAIL_MESSAGE;
+  else if (!EMAIL_SHAPE.test(email)) errors.email = INVALID_EMAIL_MESSAGE;
+  if (!senha) errors.senha = MISSING_PASSWORD_MESSAGE;
+
+  return errors;
+}
+
+// The field border is Ardósia, the darkest neutral token, so it keeps 3:1
+// against white until the `input` token of DESIGN.md reaches the app.
+function inputClass(hasError: boolean): string {
+  return `min-h-12 rounded-md border bg-surface px-4 py-3 font-sans text-base text-ink ${
+    hasError ? "border-danger" : "border-ink-muted"
+  }`;
+}
 
 /**
  * Sign-in of the manager app with the portal's email and password (US-016).
@@ -39,22 +61,23 @@ export function SignInScreen() {
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [missingField, setMissingField] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   function submit() {
     const trimmedEmail = email.trim();
+    const errors = checkFields(trimmedEmail, senha);
 
-    if (!trimmedEmail) return setMissingField(MISSING_EMAIL_MESSAGE);
-    if (!senha) return setMissingField(MISSING_PASSWORD_MESSAGE);
+    setFieldErrors(errors);
+    if (errors.email || errors.senha) return;
 
-    setMissingField(null);
     signIn.mutate({ email: trimmedEmail, senha });
   }
 
-  const message =
-    missingField ??
-    (signIn.isError ? signInErrorMessage(signIn.error) : null) ??
-    (accessDenied ? MANAGER_ONLY_MESSAGE : null);
+  const serverError = signIn.isError ? signInErrorMessage(signIn.error) : null;
+  const banner = serverError ?? (accessDenied ? MANAGER_ONLY_MESSAGE : null);
+  // Only refused credentials mark both fields; a server or network failure
+  // says nothing about what was typed.
+  const credentialsRefused = serverError === WRONG_CREDENTIALS_MESSAGE;
 
   return (
     <KeyboardAvoidingView
@@ -72,13 +95,14 @@ export function SignInScreen() {
         contentContainerClassName="px-6"
       >
         <View className="mb-8 items-center">
-          <Image
-            source={logo}
+          <View
             accessible
             accessibilityRole="image"
             accessibilityLabel="DistriLux"
-            className="mb-6 h-20 w-20 rounded-md"
-          />
+            className="mb-6"
+          >
+            <Logo width={160} height={68} />
+          </View>
           <Text
             accessibilityRole="header"
             className="font-sans-semibold text-2xl text-ink"
@@ -104,8 +128,11 @@ export function SignInScreen() {
           textContentType="username"
           returnKeyType="next"
           editable={!signIn.isPending}
-          className={inputClass}
+          className={inputClass(
+            Boolean(fieldErrors.email) || credentialsRefused,
+          )}
         />
+        {fieldErrors.email ? <FieldError message={fieldErrors.email} /> : null}
 
         <Text className="mb-2 mt-4 font-sans-medium text-sm text-ink">
           Senha
@@ -121,16 +148,16 @@ export function SignInScreen() {
           returnKeyType="go"
           onSubmitEditing={submit}
           editable={!signIn.isPending}
-          className={inputClass}
+          className={inputClass(
+            Boolean(fieldErrors.senha) || credentialsRefused,
+          )}
         />
+        {fieldErrors.senha ? <FieldError message={fieldErrors.senha} /> : null}
 
-        {message ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            className="mt-4 rounded-md bg-danger-surface px-4 py-3 font-sans text-sm text-danger"
-          >
-            {message}
-          </Text>
+        {banner ? (
+          <View className="mt-4">
+            <ErrorBanner message={banner} />
+          </View>
         ) : null}
 
         <View className="mt-6">

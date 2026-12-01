@@ -1,4 +1,4 @@
-export { truncate, initials } from "./strings";
+export { firstName, initials, truncate } from "./strings";
 export { formatMoney } from "./format-money";
 export {
   formatDateTime,

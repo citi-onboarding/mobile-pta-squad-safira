@@ -2,12 +2,9 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/shared/components";
+import { firstName } from "@/shared/utils";
 
 import { useKnownSession, useSignOut } from "../hooks/use-session";
-
-function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? name;
-}
 
 /** Greets the signed-in sales manager and lets her sign out. */
 export function ManagerHeader() {
