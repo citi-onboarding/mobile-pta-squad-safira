@@ -6,8 +6,8 @@
 
 ## 2. Red
 
-- [ ] 2.1 Add `@tanstack/react-query@5.107.1` with an exact version and give `test/render.tsx` a fresh `QueryClient` per render (test infrastructure only, no production behavior).
-- [ ] 2.2 Developer writes the failing tests for every scenario, faking the network with `@test/mocks/http`:
+- [x] 2.1 Add `@tanstack/react-query@5.107.1` with an exact version and give `test/render.tsx` a fresh `QueryClient` per render (test infrastructure only, no production behavior).
+- [x] 2.2 Developer writes the failing tests for every scenario, faking the network with `@test/mocks/http`:
   - formatters: money in reais with cents, moment, day, time, and week day in America/Recife (`src/shared/utils/__tests__/`);
   - HTTP client: requests include the cookies (`src/services/http/__tests__/client.test.ts`);
   - auth service: login, me, and logout URLs and bodies; 401, 429, 500, and network errors (`src/features/auth/__tests__/auth-service.test.ts`);
@@ -15,7 +15,7 @@
   - sign-in: manager gets in, in progress, empty fields, wrong credentials, 429, server error, salesperson and finance refused, accessible labels (`src/features/auth/__tests__/sign-in-screen.test.tsx`);
   - weekly summary service: URL with no date (`src/features/weekly-summary/__tests__/weekly-summary-service.test.ts`);
   - weekly summary: greeting, revenue and the four variation cases, overdue, risk calculated and not calculated, salespeople with and without a name and empty, sync time, fetch time, pull to refresh with success and failure, loading, error and retry, offline, access denied, 401 to sign-in, sign-out, accessible labels (`src/features/weekly-summary/__tests__/weekly-summary-screen.test.tsx`).
-- [ ] 2.3 Run the tests and confirm each one fails for the expected reason.
+- [x] 2.3 Run the tests and confirm each one fails for the expected reason.
 
 ## 3. Green
 

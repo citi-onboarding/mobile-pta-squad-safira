@@ -21,7 +21,7 @@ The app SHALL sign in with the same email and password as the portal, sent to th
 #### Scenario: Empty fields
 
 - **WHEN** the person confirms with the email or the password empty
-- **THEN** the app sends nothing to the server and asks for the missing field
+- **THEN** the app sends nothing to the server and shows "Informe o e-mail." or "Informe a senha."
 
 ### Requirement: Sign-in errors
 

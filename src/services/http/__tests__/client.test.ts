@@ -1,6 +1,6 @@
 import { jsonResponse, mockFetch, textResponse } from "@test/mocks/http";
 
-import { httpClient } from "../client";
+import { httpClient, onUnauthorized } from "../client";
 import { HttpError } from "../http-error";
 
 /**
@@ -21,7 +21,7 @@ describe("httpClient", () => {
     await httpClient.get("/posts/1");
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://jsonplaceholder.typicode.com/posts/1",
+      "http://localhost:3001/posts/1",
       expect.objectContaining({ method: "GET" }),
     );
   });
@@ -124,5 +124,46 @@ describe("httpClient", () => {
     fetchMock.mockResolvedValueOnce(textResponse("pong"));
 
     await expect(httpClient.get("/ping")).resolves.toBe("pong");
+  });
+  it("sends the device's cookies and no token of its own", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({}));
+
+    await httpClient.get("/auth/me");
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.credentials).toBe("include");
+    expect(init.headers.Authorization).toBeUndefined();
+  });
+
+  it("tells the subscribers when the server answers 401", async () => {
+    const listener = jest.fn();
+    const unsubscribe = onUnauthorized(listener);
+    fetchMock.mockResolvedValueOnce(jsonResponse(null, { status: 401 }));
+
+    await httpClient.get("/painel/semana").catch(() => undefined);
+    unsubscribe();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not tell the subscribers about other errors", async () => {
+    const listener = jest.fn();
+    const unsubscribe = onUnauthorized(listener);
+    fetchMock.mockResolvedValueOnce(jsonResponse(null, { status: 403 }));
+
+    await httpClient.get("/painel/semana").catch(() => undefined);
+    unsubscribe();
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("stops telling a subscriber that unsubscribed", async () => {
+    const listener = jest.fn();
+    onUnauthorized(listener)();
+    fetchMock.mockResolvedValueOnce(jsonResponse(null, { status: 401 }));
+
+    await httpClient.get("/painel/semana").catch(() => undefined);
+
+    expect(listener).not.toHaveBeenCalled();
   });
 });

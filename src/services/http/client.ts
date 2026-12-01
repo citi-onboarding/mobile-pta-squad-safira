@@ -118,3 +118,8 @@ export const httpClient = {
     options?: Omit<RequestOptions, "method" | "body">,
   ) => request<T>(path, { ...options, method: "DELETE" }),
 };
+
+// Red phase placeholder: implemented in Green.
+export function onUnauthorized(_listener: () => void): () => void {
+  return () => {};
+}

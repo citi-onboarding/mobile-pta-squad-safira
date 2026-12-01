@@ -31,7 +31,7 @@ The app relies on the cookie store of React Native's `fetch` (NSHTTPCookieStorag
 
 `@tanstack/react-query` `5.107.1`, the version the portal uses, pinned exactly (D8). It is JavaScript only. The session is the query `["auth", "session"]` over `GET /auth/me`; sign-in and sign-out are mutations that write the session into that query or clear it. The summary is the query `["weekly-summary"]`. Pull to refresh calls `refetch`, which keeps the previous data while it runs, and `dataUpdatedAt` gives the "atualizado às" time.
 
-- Defaults for the app: `retry: false` for the session and for any 4xx (an error status will not change on retry), and no automatic refetch on window focus. Tests build a fresh `QueryClient` per render with retries off, through `test/render.tsx`, so no state leaks between tests.
+- Defaults for the app: no automatic retry. "Tentar de novo" and pull to refresh are the retries the person controls, an error status (401, 403, 429) will not change on retry, and an automatic retry would delay the offline message by several seconds. Tests build a fresh `QueryClient` per render, through `test/render.tsx`, so no state leaks between tests.
 - Rejected: hand-written loading and error state in each hook, as in the `example` feature. It would duplicate what the portal already gets from React Query, and refresh with the previous data kept is easy to get wrong.
 
 ### D3. Routing with protected groups
@@ -67,6 +67,12 @@ Each bar is a `View` whose width is the salesperson's revenue divided by the lar
 ### D9. Removing the `example` feature
 
 Its route, feature folder, and tests go, as `AGENTS.md` foresees. Nothing else imports it.
+
+### D10. Session expiry reported by the HTTP client
+
+A 401 to any request means the session is over (spec "Session expired while in use"). The `weekly-summary` feature cannot import `auth` (R2), so `src/services/http` tells subscribers about every 401 through `onUnauthorized(listener)`, and the `auth` feature subscribes and clears the session, which makes the route guard open the sign-in. A 401 to the sign-in itself also notifies, which is harmless: there is no session to clear.
+
+- Rejected: each feature clearing the session itself. It would need `weekly-summary` to know about `auth`.
 
 ## Risks / Trade-offs
 
