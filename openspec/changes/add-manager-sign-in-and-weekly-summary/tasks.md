@@ -1,0 +1,39 @@
+## 1. SDD
+
+- [x] 1.1 Write proposal, design, specs (`auth`, `weekly-summary`), and tasks for `add-manager-sign-in-and-weekly-summary`.
+- [x] 1.2 Write ADR `docs/adr/0001-session-cookie-in-the-app.md` and add it to the ADR index.
+- [ ] 1.3 Validate with `pnpm spec:validate` and get the developer's confirmation.
+
+## 2. Red
+
+- [ ] 2.1 Add `@tanstack/react-query@5.107.1` with an exact version and give `test/render.tsx` a fresh `QueryClient` per render (test infrastructure only, no production behavior).
+- [ ] 2.2 Developer writes the failing tests for every scenario, faking the network with `@test/mocks/http`:
+  - formatters: money in reais with cents, moment, day, time, and week day in America/Recife (`src/shared/utils/__tests__/`);
+  - HTTP client: requests include the cookies (`src/services/http/__tests__/client.test.ts`);
+  - auth service: login, me, and logout URLs and bodies; 401, 429, 500, and network errors (`src/features/auth/__tests__/auth-service.test.ts`);
+  - session: restored on startup, 401 without a session, another role signed out, offline with retry, expired session (`src/features/auth/__tests__/use-session.test.tsx`);
+  - sign-in: manager gets in, in progress, empty fields, wrong credentials, 429, server error, salesperson and finance refused, accessible labels (`src/features/auth/__tests__/sign-in-screen.test.tsx`);
+  - weekly summary service: URL with no date (`src/features/weekly-summary/__tests__/weekly-summary-service.test.ts`);
+  - weekly summary: greeting, revenue and the four variation cases, overdue, risk calculated and not calculated, salespeople with and without a name and empty, sync time, fetch time, pull to refresh with success and failure, loading, error and retry, offline, access denied, 401 to sign-in, sign-out, accessible labels (`src/features/weekly-summary/__tests__/weekly-summary-screen.test.tsx`).
+- [ ] 2.3 Run the tests and confirm each one fails for the expected reason.
+
+## 3. Green
+
+- [ ] 3.1 Formatters in `src/shared/utils/` exported through the barrel (D6).
+- [ ] 3.2 `credentials: "include"` in `src/services/http/client.ts` and `http://localhost:3001` as the base URL fallback (D1, D8).
+- [ ] 3.3 `QueryClientProvider` in `src/providers/app-providers.tsx` with the app defaults (D2).
+- [ ] 3.4 `auth` feature: service, session hook, sales-manager rule, sign-in screen, offline startup state, and `index.ts` (D3, D4, D5).
+- [ ] 3.5 `weekly-summary` feature: service, hook, screen with the four cards, bars, footer, pull to refresh, and every state, and `index.ts` (D5, D7).
+- [ ] 3.6 Routes: `_layout.tsx` with protected groups, `(auth)/entrar.tsx`, `(app)/_layout.tsx`, `(app)/index.tsx`; remove `src/app/index.tsx` and `src/features/example/` (D3, D9).
+- [ ] 3.7 Run the tests and confirm they pass.
+
+## 4. Refactor
+
+- [ ] 4.1 Review names, comments, and duplication without changing behavior; tests stay green.
+
+## 5. Consolidation
+
+- [ ] 5.1 Update `.env.example` (no `/api/v1`, port 3001, LAN IP explanation kept) and `SETUP.md` (back end address, `CORS_ORIGINS` for Expo web).
+- [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm run doctor`, and `pnpm build`.
+- [ ] 5.3 Developer checks on a phone against the local back end: Fernanda from the seed signs in and sees the week; Patrícia sees "Acesso só para a gerência."; the session survives closing and reopening the app; amounts and times show in the Recife format.
+- [ ] 5.4 Write `docs/changes/add-manager-sign-in-and-weekly-summary.md`.
