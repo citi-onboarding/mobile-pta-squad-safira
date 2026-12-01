@@ -73,12 +73,23 @@ describe("SignInScreen", () => {
     expect(button).toBeDisabled();
   });
 
+  it("asks for both empty fields without calling the server", async () => {
+    await renderWithProviders(<SignInScreen />);
+
+    await signIn("", "");
+
+    expect(await screen.findByText("Preencha o e-mail.")).toBeOnTheScreen();
+    expect(screen.getByText("Preencha a senha.")).toBeOnTheScreen();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("asks for the email without calling the server", async () => {
     await renderWithProviders(<SignInScreen />);
 
     await signIn("", "segredo");
 
-    expect(await screen.findByText("Informe o e-mail.")).toBeOnTheScreen();
+    expect(await screen.findByText("Preencha o e-mail.")).toBeOnTheScreen();
+    expect(screen.queryByText("Preencha a senha.")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -87,7 +98,20 @@ describe("SignInScreen", () => {
 
     await signIn("fernanda@distrilux.test", "");
 
-    expect(await screen.findByText("Informe a senha.")).toBeOnTheScreen();
+    expect(await screen.findByText("Preencha a senha.")).toBeOnTheScreen();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses an email without a valid shape without calling the server", async () => {
+    await renderWithProviders(<SignInScreen />);
+
+    await signIn("fernanda@distrilux", "segredo");
+
+    expect(
+      await screen.findByText(
+        "Digite um e-mail válido, como nome@distrilux.com.br.",
+      ),
+    ).toBeOnTheScreen();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -102,6 +126,9 @@ describe("SignInScreen", () => {
     expect(
       await screen.findByText("E-mail ou senha incorretos."),
     ).toBeOnTheScreen();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "E-mail ou senha incorretos.",
+    );
     expect(
       screen.getByDisplayValue("fernanda@distrilux.test"),
     ).toBeOnTheScreen();

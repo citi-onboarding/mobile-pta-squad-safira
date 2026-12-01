@@ -74,6 +74,18 @@ A 401 to any request means the session is over (spec "Session expired while in u
 
 - Rejected: each feature clearing the session itself. It would need `weekly-summary` to know about `auth`.
 
+### D11. Review against DESIGN.md (distrilux-ui skill)
+
+The `distrilux-ui` review of the screens led to these changes inside this task:
+
+- The sign-in shows the official stacked logo (`logo-empilhada.svg` from the portal's brand assets), not the app icon. Jest maps `.svg` imports to `test/mocks/svg.tsx`, because it does not run Metro's SVG transformer.
+- Field problems appear under the field with the warning sign and a red border, and server errors in a banner with icon and red outline. Both use `accessibilityRole="alert"`, so iOS announces them too (`accessibilityLiveRegion` alone is Android only). They are shared components (`ErrorBanner`, `FieldError`, `Card`) with their own tests.
+- The sign-in texts and the email shape check are the portal's ("Preencha o e-mail.", "Digite um e-mail válido, como nome@distrilux.com.br.", "Preencha a senha.").
+- Bars use the 4 px corner (no pills), numbers use tabular digits, and the loading states are announced as progress.
+- Field borders use Ardósia (`ink.muted`) to reach 3:1 against white until the `input` token reaches the app.
+
+Left for a separate change, "update the DistriLux tokens", that needs the squad manager's approval: the `input` border token, Inter 700 with the type scale of DESIGN.md (title-1, title-2, body at 15 px), and the disabled button in Névoa and Ardósia.
+
 ## Risks / Trade-offs
 
 - [Android may not persist the cookie jar when the app is killed right after signing in] → manual check in consolidation: sign in, close the app from recents, reopen. If it fails, the person signs in again; the back end is unchanged and a follow-up can revisit D1.

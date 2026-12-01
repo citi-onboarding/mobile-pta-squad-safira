@@ -29,7 +29,9 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Review names, comments, and duplication without changing behavior; tests stay green.
+- [x] 4.1 Review names, comments, and duplication without changing behavior; tests stay green.
+
+- [x] 4.2 Apply the `distrilux-ui` review: official logo, field and banner errors as alerts with icon, the portal's sign-in texts and email check, shared `Card`, 4 px bars, tabular digits (D11).
 
 ## 5. Consolidation
 

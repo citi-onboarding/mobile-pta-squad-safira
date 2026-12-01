@@ -6,7 +6,7 @@ Lets the sales manager sign in to the manager app with the portal's email and pa
 
 ### Requirement: Sign-in with the portal credentials
 
-The app SHALL sign in with the same email and password as the portal, sent to the portal server, and SHALL then ask the server who the signed-in person is to learn the name and the role. The app MUST NOT call the ERP. While the sign-in runs, the sign-in button SHALL be unavailable and show that the sign-in is in progress, so it cannot be sent twice.
+The app SHALL sign in with the same email and password as the portal, sent to the portal server, and SHALL then ask the server who the signed-in person is to learn the name and the role. The app MUST NOT call the ERP. Before sending, the app SHALL check the fields as the portal does, and SHALL show each problem under its field: an empty email MUST show "Preencha o e-mail.", an email without the shape `name@domain.tld` MUST show "Digite um e-mail válido, como nome@distrilux.com.br.", and an empty password MUST show "Preencha a senha.". While the sign-in runs, the sign-in button SHALL be unavailable and show that the sign-in is in progress, so it cannot be sent twice.
 
 #### Scenario: Sales manager signs in
 
@@ -20,8 +20,13 @@ The app SHALL sign in with the same email and password as the portal, sent to th
 
 #### Scenario: Empty fields
 
-- **WHEN** the person confirms with the email or the password empty
-- **THEN** the app sends nothing to the server and shows "Informe o e-mail." or "Informe a senha."
+- **WHEN** the person confirms with the email and the password empty
+- **THEN** the app sends nothing to the server and shows "Preencha o e-mail." and "Preencha a senha."
+
+#### Scenario: Email without a valid shape
+
+- **WHEN** the person confirms with the email `fernanda@distrilux` and a password
+- **THEN** the app sends nothing to the server and shows "Digite um e-mail válido, como nome@distrilux.com.br."
 
 ### Requirement: Sign-in errors
 
@@ -114,9 +119,9 @@ The session SHALL travel only as the portal's HttpOnly session cookie kept by th
 
 ### Requirement: Accessible sign-in
 
-Every field and button of the sign-in SHALL have an accessible role and label, and every error SHALL be written as text, never shown by color alone.
+Every field and button of the sign-in SHALL have an accessible role and label, and every error SHALL be written as text, never shown by color alone. An error message SHALL be announced by the screen reader when it appears, on Android and on iOS.
 
 #### Scenario: Screen reader reads the sign-in
 
 - **WHEN** a screen reader goes through the sign-in
-- **THEN** it reads the email field, the password field, and the sign-in button by their labels, and reads any error message as text
+- **THEN** it reads the email field, the password field, and the sign-in button by their labels, and announces any error message as an alert

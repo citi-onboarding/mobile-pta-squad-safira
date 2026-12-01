@@ -329,6 +329,9 @@ describe("WeeklySummaryScreen", () => {
       expect(
         await findText("Não foi possível atualizar os números."),
       ).toBeOnTheScreen();
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar os números.",
+      );
       expect(text("R$ 1.125,00")).toBeOnTheScreen();
     });
   });

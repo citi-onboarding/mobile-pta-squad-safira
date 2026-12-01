@@ -119,7 +119,7 @@ The summary SHALL end with "Dados do ERP de {DD/MM/YYYY HH:mm}" from the last co
 
 ### Requirement: Pull to refresh
 
-Pulling the summary down SHALL fetch the weekly summary from the portal server again, never from the ERP. While it refreshes, the numbers already on screen SHALL stay visible; when it finishes, the numbers and the fetch time SHALL be the new ones. If the refresh fails, the app SHALL show "Não foi possível atualizar os números." and keep the numbers already on screen.
+Pulling the summary down SHALL fetch the weekly summary from the portal server again, never from the ERP. While it refreshes, the numbers already on screen SHALL stay visible; when it finishes, the numbers and the fetch time SHALL be the new ones. If the refresh fails, the app SHALL show "Não foi possível atualizar os números." as an alert the screen reader announces, and keep the numbers already on screen.
 
 #### Scenario: Refresh brings new numbers
 
