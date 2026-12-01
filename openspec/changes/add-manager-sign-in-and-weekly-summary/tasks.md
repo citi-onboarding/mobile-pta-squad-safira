@@ -36,7 +36,7 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Update `.env.example` (no `/api/v1`, port 3001, LAN IP explanation kept) and `SETUP.md` (back end address, `CORS_ORIGINS` for Expo web).
-- [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm run doctor`, and `pnpm build`.
+- [x] 5.1 Update `.env.example` (no `/api/v1`, port 3001, LAN IP explanation kept) and `SETUP.md` (back end address, `CORS_ORIGINS` for Expo web).
+- [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm run doctor`, and `pnpm build`.
 - [ ] 5.3 Developer checks on a phone against the local back end: Fernanda from the seed signs in and sees the week; Patrícia sees "Acesso só para a gerência."; the session survives closing and reopening the app; amounts and times show in the Recife format.
-- [ ] 5.4 Write `docs/changes/add-manager-sign-in-and-weekly-summary.md`.
+- [x] 5.4 Write `docs/changes/add-manager-sign-in-and-weekly-summary.md`.

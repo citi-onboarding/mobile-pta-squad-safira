@@ -8,9 +8,9 @@ Next to the code it covers, in a `__tests__/` folder — never in a mirrored tre
 far away. Moving a feature must move its tests with it.
 
 ```
-src/features/example/
-├─ hooks/use-post.ts
-└─ __tests__/use-post.test.tsx
+src/features/weekly-summary/
+├─ hooks/use-weekly-summary.ts
+└─ __tests__/weekly-summary-screen.test.tsx
 ```
 
 Name the file after the subject: `use-post.test.tsx`, `button.test.tsx`,
@@ -47,10 +47,14 @@ the service or `fetch` — not the component under test.
 
 The four templates to copy from:
 
-- component + hook together: `src/features/example/__tests__/example-screen.test.tsx`
-- hook in isolation: `src/features/example/__tests__/use-post.test.tsx`
-- service against a mocked network: `src/features/example/__tests__/example-service.test.ts`
+- screen + hook together, network faked by route: `src/features/weekly-summary/__tests__/weekly-summary-screen.test.tsx`
+- the whole app with the real routes (`expo-router/testing-library`): `src/features/auth/__tests__/session-routing.test.tsx`
+- service against a mocked network: `src/features/auth/__tests__/auth-service.test.ts`
 - pure function: `src/shared/utils/__tests__/strings.test.ts`
+
+For a screen that makes several requests, answer `fetch` by route with
+`mockRoutes` from `@test/mocks/http-routes`, and build API responses from
+`test/fixtures/`.
 
 ## Mocking the network
 
@@ -61,9 +65,9 @@ import { jsonResponse, mockFetch } from "@test/mocks/http";
 
 const fetchMock = mockFetch(); // installs the mock and resets it before each test
 
-it("returns the post", async () => {
-  fetchMock.mockResolvedValueOnce(jsonResponse({ id: 1 }));
-  await expect(exampleService.fetchPost(1)).resolves.toEqual({ id: 1 });
+it("returns who is signed in", async () => {
+  fetchMock.mockResolvedValueOnce(jsonResponse(MANAGER));
+  await expect(authService.getSession()).resolves.toEqual(MANAGER);
 });
 ```
 
