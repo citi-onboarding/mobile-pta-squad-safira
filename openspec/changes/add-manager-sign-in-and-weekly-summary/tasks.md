@@ -33,10 +33,11 @@
 
 - [x] 4.2 Apply the `distrilux-ui` review: official logo, field and banner errors as alerts with icon, the portal's sign-in texts and email check, shared `Card`, 4 px bars, tabular digits (D11).
 - [x] 4.3 Add the revenue gauge of the visual proposal to the revenue card (D12).
+- [x] 4.4 Fixes from the manual check on the iPhone: clear the refusal when the person tries again, and keep the accessibility props off the web `<svg>` (unknown DOM attributes in Expo web).
 
 ## 5. Consolidation
 
 - [x] 5.1 Update `.env.example` (no `/api/v1`, port 3001, LAN IP explanation kept) and `SETUP.md` (back end address, `CORS_ORIGINS` for Expo web).
 - [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm run doctor`, and `pnpm build`.
-- [ ] 5.3 Developer checks on a phone against the local back end: Fernanda from the seed signs in and sees the week; Patrícia sees "Acesso só para a gerência."; the session survives closing and reopening the app; amounts and times show in the Recife format.
+- [x] 5.3 Developer checks on a phone against the local back end: Fernanda from the seed signs in and sees the week; Patrícia sees "Acesso só para a gerência."; the session survives closing and reopening the app; amounts and times show in the Recife format.
 - [x] 5.4 Write `docs/changes/add-manager-sign-in-and-weekly-summary.md`.

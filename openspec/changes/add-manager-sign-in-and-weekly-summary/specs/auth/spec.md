@@ -56,6 +56,11 @@ The app SHALL let in only the `GERENTE` role. When the signed-in person has any 
 - **WHEN** a person with the `VENDEDOR` role signs in with a correct email and password
 - **THEN** the app signs the session out on the server, stays on the sign-in, and shows "Acesso só para a gerência."
 
+#### Scenario: Trying again after being refused
+
+- **WHEN** a salesperson was refused and the person confirms the sign-in again, even with empty fields
+- **THEN** "Acesso só para a gerência." disappears until the server answers again
+
 #### Scenario: Finance or administrator tries to sign in
 
 - **WHEN** a person with the `FINANCEIRO` or the `ADMINISTRADOR` role signs in with a correct email and password

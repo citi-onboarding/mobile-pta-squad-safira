@@ -192,4 +192,21 @@ describe("SignInScreen", () => {
     ).toBeOnTheScreen();
     expect(callsTo(fetchMock, "POST /auth/logout")).toHaveLength(1);
   });
+  it("clears the refusal when the person tries again", async () => {
+    mockRoutes(fetchMock, {
+      "POST /auth/login": [jsonResponse(SALESPERSON)],
+      "GET /auth/me": [jsonResponse(SALESPERSON)],
+      "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+    });
+    await renderWithProviders(<SignInScreen />);
+    await signIn("patricia@distrilux.test", "segredo");
+    await screen.findByText("Acesso só para a gerência.");
+
+    await userEvent.clear(screen.getByLabelText("E-mail"));
+    await userEvent.clear(screen.getByLabelText("Senha"));
+    await userEvent.press(screen.getByRole("button", { name: "Entrar" }));
+
+    expect(await screen.findByText("Preencha o e-mail.")).toBeOnTheScreen();
+    expect(screen.queryByText("Acesso só para a gerência.")).toBeNull();
+  });
 });
