@@ -125,7 +125,13 @@ export function useSignIn() {
   return useMutation({
     mutationFn: async (credentials: Credentials) => {
       await authService.signIn(credentials);
-      return fetchSession();
+      const state = await fetchSession();
+      // The server accepted the credentials but has no session for the app
+      // (the cookie was not kept), so the sign-in did not work.
+      if (!state.user && !state.accessDenied) {
+        throw new Error("The session was not kept after signing in.");
+      }
+      return state;
     },
     onSuccess: (state) => queryClient.setQueryData(SESSION_QUERY_KEY, state),
   });

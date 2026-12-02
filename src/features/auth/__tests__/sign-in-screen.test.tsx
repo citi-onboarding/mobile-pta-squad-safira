@@ -173,6 +173,20 @@ describe("SignInScreen", () => {
     ).toBeOnTheScreen();
   });
 
+  it("reports a sign-in whose session the server does not find", async () => {
+    mockRoutes(fetchMock, {
+      "POST /auth/login": [jsonResponse(MANAGER)],
+      "GET /auth/me": [jsonResponse(null, { status: 401 })],
+    });
+    await renderWithProviders(<SignInScreen />);
+
+    await signIn();
+
+    expect(
+      await screen.findByText("Não foi possível entrar. Tente novamente."),
+    ).toBeOnTheScreen();
+  });
+
   it.each([
     ["a salesperson", SALESPERSON],
     ["the finance role", FINANCE],

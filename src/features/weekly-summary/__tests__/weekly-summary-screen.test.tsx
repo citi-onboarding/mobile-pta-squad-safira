@@ -134,6 +134,25 @@ describe("WeeklySummaryScreen", () => {
       expect(text("0,0% vs semana anterior (R$ 1.000,00)")).toBeOnTheScreen();
     });
 
+    it("shows no arrow when the change rounds to zero", async () => {
+      await showSummary(
+        jsonResponse(
+          weeklySummaryResponse({
+            faturamentoCentavos: 100040,
+            variacaoPercentual: 0.04,
+          }),
+        ),
+      );
+
+      expect(text("0,0% vs semana anterior (R$ 1.000,00)")).toBeOnTheScreen();
+      expect(
+        screen.getByLabelText(
+          "sem variação, 0,0% vs semana anterior (R$ 1.000,00)",
+          { normalizer },
+        ),
+      ).toBeOnTheScreen();
+    });
+
     it("explains when the previous week had no revenue", async () => {
       await showSummary(
         jsonResponse(
@@ -233,6 +252,31 @@ describe("WeeklySummaryScreen", () => {
       const bars = screen.getAllByTestId("salesperson-bar");
       expect(bars[0]).toHaveStyle({ width: "100%" });
       expect(bars[1]).toHaveStyle({ width: "50%" });
+    });
+
+    it("draws an empty bar for a negative revenue", async () => {
+      await showSummary(
+        jsonResponse(
+          weeklySummaryResponse({
+            porVendedor: [
+              {
+                codigoVendedor: "Patrícia Lima",
+                vendedorNome: "Patrícia Lima",
+                faturamentoCentavos: 100000,
+              },
+              {
+                codigoVendedor: "Rodrigo Alves",
+                vendedorNome: "Rodrigo Alves",
+                faturamentoCentavos: -20000,
+              },
+            ],
+          }),
+        ),
+      );
+
+      const bars = screen.getAllByTestId("salesperson-bar");
+      expect(bars[0]).toHaveStyle({ width: "100%" });
+      expect(bars[1]).toHaveStyle({ width: "0%" });
     });
 
     it("names a salesperson without an active user", async () => {

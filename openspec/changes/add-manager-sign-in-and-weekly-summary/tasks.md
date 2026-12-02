@@ -41,3 +41,9 @@
 - [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm run doctor`, and `pnpm build`.
 - [x] 5.3 Developer checks on a phone against the local back end: Fernanda from the seed signs in and sees the week; Patrícia sees "Acesso só para a gerência."; the session survives closing and reopening the app; amounts and times show in the Recife format.
 - [x] 5.4 Write `docs/changes/add-manager-sign-in-and-weekly-summary.md`.
+
+## 6. PM review (#8)
+
+- [x] 6.1 Red: tests for a salesperson with negative revenue (empty bar), a variation that rounds to zero (no arrow, "sem variação"), and a sign-in whose session `/auth/me` does not find (sign-in error).
+- [x] 6.2 Green: floor the bar share at 0, take the arrow from the rounded variation, and fail the sign-in when no session follows it.
+- [x] 6.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, and `pnpm build` again.
