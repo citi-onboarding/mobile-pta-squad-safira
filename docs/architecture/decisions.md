@@ -128,6 +128,8 @@ tooling before there was anything to specify would have been empty ceremony.
 
 ## D14 — Jest held on 29, pnpm on 10
 
+**Status: the Jest part is superseded by [D21](#d21--expo-sdk-58); pnpm stays on 10.**
+
 Neither is an oversight, and both look like one to a version bump.
 
 `jest-expo@57` depends internally on the Jest 29 line — `@jest/globals`,
@@ -239,11 +241,34 @@ back to `high`); a mobile end-to-end runner adopted (add the job).
 `tests/tooling/*.test.mjs`, run by `pnpm test:tooling` with `node:test` and
 `node:assert/strict`. Jest stays dedicated to the app: making it transform
 `.mjs` under `jest-expo` needs extra Babel configuration for code that never
-reaches the bundle. Jest does not collect these files, because its test pattern
-does not match `.mjs`.
+reaches the bundle. Jest 30 also collects `.mjs` tests, so `jest.config.js`
+ignores `tests/tooling/`.
 
 The suite for `check-agent-skills.mjs` is a port of the web boilerplates'
 Vitest suite — same names, same scenarios — so the two can be compared.
 
 **Trigger:** tooling tests that need mocking or snapshot features `node:test`
 lacks.
+
+## D21 — Expo SDK 58
+
+Expo Go on the App Store and Play Store only opens projects on the latest SDK,
+so the team's iPhones could not open the app on SDK 57: iOS has no way to
+install an older Expo Go. The project moves to SDK 58 (React Native 0.88,
+React 19.3), installed with `expo install` and pinned exactly (D8).
+
+- `jest-expo@58` moved its internal Jest dependencies to the 30 line, which is
+  D14's trigger: `jest` and `@types/jest` move to 30 with it.
+- Jest 30 also collects `.mjs` tests, so `jest.config.js` ignores
+  `tests/tooling/` (D20).
+- `react-native-gesture-handler` moves to 3; the app only uses
+  `GestureHandlerRootView` and its Jest setup, which keep their API.
+- The lockfile was rebuilt from a clean install: an upgrade over the old
+  `node_modules` kept SDK 57 peers (`@expo/dom-webview`,
+  `@react-native/metro-config`) that `expo-doctor` rejects.
+- `pnpm audit` after the upgrade: 7 advisories (6 moderate, 1 critical),
+  against 64 on SDK 57 (36 high, 2 critical). No high advisory is left, which
+  is D19's trigger for the audit level. The critical one is `cross-spawn`
+  under the OpenSpec CLI, a development tool, and only affects Windows.
+
+**Trigger:** the next SDK, when Expo Go on the stores moves to it.
