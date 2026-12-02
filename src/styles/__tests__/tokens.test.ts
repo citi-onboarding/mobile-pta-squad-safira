@@ -1,4 +1,4 @@
-import tokens, { colors as colorTokens, fontFamily } from "../tokens";
+import { colors as colorTokens, fontFamily, fontSize } from "../tokens";
 
 /**
  * The brand rules for color live in the web repository's DESIGN.md
@@ -146,11 +146,6 @@ describe("disabled colors", () => {
 });
 
 describe("type scale", () => {
-  // Read through the default export: the named export arrives with the scale.
-  const { fontSize } = tokens as typeof tokens & {
-    fontSize?: Record<string, unknown>;
-  };
-
   it("offers exactly the five sizes of the DESIGN.md scale", () => {
     expect(fontSize).toEqual({
       "title-1": ["32px", { lineHeight: "40px" }],

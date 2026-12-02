@@ -1,9 +1,10 @@
 import { ScrollViewStyleReset } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 
-// The web document (Expo Router). The touch icon and the title are what an
-// iPhone shows when the web version is added to the Home Screen; without them
-// iOS draws a generic icon (change update-design-tokens).
+// The web document (Expo Router). The touch icon and the Home Screen title
+// (`apple-mobile-web-app-title`) are what an iPhone shows when the web version
+// is added to the Home Screen; without them iOS draws a generic icon (change
+// update-design-tokens).
 export default function Root({ children }: PropsWithChildren) {
   return (
     <html lang="pt-BR">

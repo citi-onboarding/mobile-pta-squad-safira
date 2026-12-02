@@ -54,7 +54,7 @@ A disabled button drops its variant classes and uses `bg-disabled` and `text-on-
 
 ### D6. Web Home Screen icon
 
-Expo Router renders the web document from `src/app/+html.tsx` when it exists. It declares `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, `apple-mobile-web-app-title` "DistriLux" and keeps `ScrollViewStyleReset` from the default document. The image is `public/apple-touch-icon.png`, which Expo serves at the site root: 180 × 180 px, the stacked negative logo on a full Marinho square (iOS applies its own corner mask), generated from the portal's favicon artwork.
+Expo Router renders the web document from `src/app/+html.tsx` when it exists. It declares `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`, `apple-mobile-web-app-title` "DistriLux" and keeps `ScrollViewStyleReset` from the default document. The image is `public/apple-touch-icon.png`, which Expo serves at the site root: 180 × 180 px, the stacked negative logo on a full Marinho square (iOS applies its own corner mask), generated from the portal's favicon artwork, with the logo 112 px wide so it keeps the ½X clear space of `DESIGN.md` (34 px on each side, 24 px required).
 
 - Alternative rejected: `web.favicon` in `app.json`. It sets the browser tab icon only; iOS ignores it for the Home Screen.
 

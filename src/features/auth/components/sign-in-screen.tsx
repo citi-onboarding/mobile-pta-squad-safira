@@ -43,8 +43,8 @@ function checkFields(email: string, senha: string): FieldErrors {
   return errors;
 }
 
-// The field border is Ardósia, the darkest neutral token, so it keeps 3:1
-// against white until the `input` token of DESIGN.md reaches the app.
+// Fields are outlined with the `input` token, which keeps 3:1 against the
+// surface and the page; a field in error is outlined in Pitanga (DESIGN.md).
 function inputClass(hasError: boolean): string {
   return `min-h-12 rounded-md border bg-surface px-4 py-3 font-sans text-body text-ink ${
     hasError ? "border-danger" : "border-input"
