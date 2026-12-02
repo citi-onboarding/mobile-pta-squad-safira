@@ -29,7 +29,7 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm verify` (typecheck, lint, tests, tooling tests, strict OpenSpec validation, skills check) and `pnpm build` (assets and a web route document changed).
+- [x] 5.1 Run `pnpm verify` (typecheck, lint, tests, tooling tests, strict OpenSpec validation, skills check) and `pnpm build` (assets and a web route document changed).
 - [ ] 5.2 Check by hand on web at 390 px and on Android: sizes, field outlines, disabled button; add the web version to an iPhone Home Screen and check the icon.
-- [ ] 5.3 Write `docs/changes/update-design-tokens.md`.
-- [ ] 5.4 Note in the pull request that the `add-design-system` "Inter typeface" scenario becomes five faces when both changes are archived.
+- [x] 5.3 Write `docs/changes/update-design-tokens.md`.
+- [x] 5.4 Note in the pull request that the `add-design-system` "Inter typeface" scenario becomes five faces when both changes are archived.
