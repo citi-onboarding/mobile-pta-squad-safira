@@ -51,7 +51,7 @@ Give the sales manager the first real screens of the app: sign in with the porta
 - `pnpm build` (`expo export` on a Mac): Android and iOS Hermes bundles and the web bundle exported; static routes `/` and `/entrar`.
 - `pnpm run doctor` (on a Mac): 20 of 21 checks passed. The one that failed lists six Expo packages one patch version behind the SDK (`expo`, `expo-router`, `expo-asset`, `expo-constants`, `expo-splash-screen`, `@expo/metro-runtime`). They come unchanged from `develop` and were already recorded in FRONT-02 for a separate pull request.
 - Visual review with the `distrilux-ui` skill against `DESIGN.md` (develop of the web repository); fixes in design D11.
-- Manual check on a phone against the local back end: see task 5.3.
+- Manual check on an iPhone against the local back end (branch of BACK-09), on 01/12: Fernanda from the seed signs in and sees the week with the gauge, overdue clients, risk not yet calculated and the bars by salesperson; "Sair" returns to the sign-in; Patrícia sees "Acesso só para a gerência."; empty fields show the portal's messages. It ran in Safari on the phone (Expo web), because Expo Go for iOS only opens SDK 58 projects and this template is on SDK 57; nobody in the squad can open it in Expo Go on an iPhone until the template moves to SDK 58. The check found two problems, fixed in task 4.4.
 
 ## Related artifacts
 
@@ -70,3 +70,5 @@ Set `EXPO_PUBLIC_API_URL` in `.env` (see `SETUP.md`, step 5), start the back end
 - Left for a separate change, approved by the squad manager on 01/12: the `input` border token, Inter 700 and the type scale of `DESIGN.md`, the disabled button style, and recording the visual proposal in `DESIGN.md`. Until then the field border uses Ardósia (`ink.muted`) for 3:1 contrast.
 - The startup check, the sign-in and the summary treat a timeout and no network the same way (status 0), because the card asks for one connection message.
 - Keeping the last numbers for offline use is MOB-02.
+- Expo Go on iOS only runs the latest SDK (58); on an iPhone the app is checked in Safari (Expo web) or in a development build. Android can install the Expo Go of SDK 57.
+- Opened from the iPhone's home screen, the web version shows a generic icon: it has no `apple-touch-icon` yet. It goes with the pending tokens change.

@@ -15,6 +15,7 @@ import { colors } from "@/styles/tokens";
 
 import {
   signInErrorMessage,
+  useDismissAccessDenied,
   useKnownSession,
   useSignIn,
 } from "../hooks/use-session";
@@ -58,6 +59,7 @@ export function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { accessDenied } = useKnownSession();
   const signIn = useSignIn();
+  const dismissAccessDenied = useDismissAccessDenied();
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -67,6 +69,7 @@ export function SignInScreen() {
     const trimmedEmail = email.trim();
     const errors = checkFields(trimmedEmail, senha);
 
+    dismissAccessDenied();
     setFieldErrors(errors);
     if (errors.email || errors.senha) return;
 

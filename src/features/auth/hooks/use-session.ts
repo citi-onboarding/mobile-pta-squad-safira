@@ -91,6 +91,21 @@ export function useKnownSession(): SessionState {
   return data ?? SIGNED_OUT;
 }
 
+/**
+ * Forgets that the last person was refused, so the explanation does not stay
+ * on screen once someone tries to sign in again.
+ */
+export function useDismissAccessDenied(): () => void {
+  const queryClient = useQueryClient();
+
+  return () => {
+    const known = queryClient.getQueryData<SessionState>(SESSION_QUERY_KEY);
+    if (known?.accessDenied) {
+      queryClient.setQueryData(SESSION_QUERY_KEY, SIGNED_OUT);
+    }
+  };
+}
+
 export function useIsManager(): boolean {
   return isManager(useKnownSession().user);
 }

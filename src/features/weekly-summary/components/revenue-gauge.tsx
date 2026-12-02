@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 
 import { colors } from "@/styles/tokens";
@@ -41,65 +42,66 @@ export function RevenueGauge({
   const [needleX, needleY] = pointAt(R - 28, reading.current);
 
   return (
-    <Svg
-      width="100%"
-      height={148}
-      viewBox="-8 -8 276 148"
+    // The accessibility props sit on a View: react-native-svg forwards them to
+    // the web <svg> as unknown attributes.
+    <View
       accessible
       accessibilityRole="image"
       accessibilityLabel="Faturamento da semana comparado à semana anterior"
     >
-      <Path
-        d={arc(0, 1)}
-        fill="none"
-        stroke={colors.brand.light}
-        strokeWidth={14}
-      />
-      {reading.current > 0 ? (
+      <Svg width="100%" height={148} viewBox="-8 -8 276 148">
         <Path
-          d={arc(0, reading.current)}
+          d={arc(0, 1)}
           fill="none"
-          stroke={colors.brand.DEFAULT}
+          stroke={colors.brand.light}
           strokeWidth={14}
         />
-      ) : null}
-      {Array.from({ length: TICKS }, (_, index) => {
-        const fraction = index / (TICKS - 1);
-        const [x1, y1] = pointAt(R - 12, fraction);
-        const [x2, y2] = pointAt(R - (index % 5 ? 17 : 22), fraction);
-        return (
-          <Line
-            key={index}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={colors.ink.muted}
-            strokeWidth={1.25}
-            strokeLinecap="round"
+        {reading.current > 0 ? (
+          <Path
+            d={arc(0, reading.current)}
+            fill="none"
+            stroke={colors.brand.DEFAULT}
+            strokeWidth={14}
           />
-        );
-      })}
-      <Line
-        x1={markOuterX}
-        y1={markOuterY}
-        x2={markInnerX}
-        y2={markInnerY}
-        stroke={colors.ink.DEFAULT}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-      <Line
-        x1={CX}
-        y1={CY}
-        x2={needleX}
-        y2={needleY}
-        stroke={colors.ink.DEFAULT}
-        strokeWidth={3}
-        strokeLinecap="round"
-      />
-      <Circle cx={CX} cy={CY} r={7} fill={colors.ink.DEFAULT} />
-      <Circle cx={CX} cy={CY} r={2.5} fill={colors.surface} />
-    </Svg>
+        ) : null}
+        {Array.from({ length: TICKS }, (_, index) => {
+          const fraction = index / (TICKS - 1);
+          const [x1, y1] = pointAt(R - 12, fraction);
+          const [x2, y2] = pointAt(R - (index % 5 ? 17 : 22), fraction);
+          return (
+            <Line
+              key={index}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={colors.ink.muted}
+              strokeWidth={1.25}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        <Line
+          x1={markOuterX}
+          y1={markOuterY}
+          x2={markInnerX}
+          y2={markInnerY}
+          stroke={colors.ink.DEFAULT}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
+        <Line
+          x1={CX}
+          y1={CY}
+          x2={needleX}
+          y2={needleY}
+          stroke={colors.ink.DEFAULT}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+        <Circle cx={CX} cy={CY} r={7} fill={colors.ink.DEFAULT} />
+        <Circle cx={CX} cy={CY} r={2.5} fill={colors.surface} />
+      </Svg>
+    </View>
   );
 }
