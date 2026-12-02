@@ -191,16 +191,18 @@ function Variation({ summary }: { summary: WeeklySummary }) {
     );
   }
 
+  // The arrow follows the number on screen, so 0,04% reads as no change.
+  const shown = Math.round(variation * 10) / 10;
   const comparison = `${formatPercent(variation)}% vs semana anterior (${formatMoney(semanaAnterior.faturamentoCentavos)})`;
-  const arrow = variation > 0 ? "▲ " : variation < 0 ? "▼ " : "";
+  const arrow = shown > 0 ? "▲ " : shown < 0 ? "▼ " : "";
   const spoken =
-    variation > 0 ? "alta de " : variation < 0 ? "queda de " : "sem variação, ";
+    shown > 0 ? "alta de " : shown < 0 ? "queda de " : "sem variação, ";
 
   return (
     <Text
       accessibilityLabel={`${spoken}${comparison}`}
       style={TABULAR}
-      className={`font-sans-semibold text-body ${variation > 0 ? "text-brand" : "text-ink"}`}
+      className={`font-sans-semibold text-body ${shown > 0 ? "text-brand" : "text-ink"}`}
     >
       {`${arrow}${comparison}`}
     </Text>
@@ -224,9 +226,13 @@ function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
   return (
     <View className="gap-3">
       {entries.map((entry) => {
+        // A negative revenue (credit notes) draws an empty bar.
         const share =
           largest > 0
-            ? Math.round((entry.faturamentoCentavos / largest) * 100)
+            ? Math.max(
+                0,
+                Math.round((entry.faturamentoCentavos / largest) * 100),
+              )
             : 0;
 
         return (
