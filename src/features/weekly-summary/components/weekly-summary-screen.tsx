@@ -61,14 +61,14 @@ export function WeeklySummaryScreen() {
       <View>
         <Text
           accessibilityRole="header"
-          className="font-sans-semibold text-2xl text-ink"
+          className="font-sans-bold text-title-2 text-ink"
         >
           Esta semana
         </Text>
         {week.summary ? (
           <Text
             accessibilityLabel={`Puxe para atualizar. Atualizado às ${fetchedAt}`}
-            className="mt-1 font-sans text-sm text-ink-muted"
+            className="mt-1 font-sans text-body text-ink-muted"
           >
             {`↓ Puxe para atualizar · atualizado às ${fetchedAt}`}
           </Text>
@@ -83,7 +83,7 @@ export function WeeklySummaryScreen() {
           className="items-center gap-3 py-12"
         >
           <ActivityIndicator color={colors.brand.DEFAULT} />
-          <Text className="font-sans text-base text-ink-muted">
+          <Text className="font-sans text-body text-ink-muted">
             Buscando no servidor do portal…
           </Text>
         </View>
@@ -91,7 +91,7 @@ export function WeeklySummaryScreen() {
 
       {week.problem ? (
         <View className="items-center gap-6 py-12">
-          <Text className="text-center font-sans text-base text-ink">
+          <Text className="text-center font-sans text-body text-ink">
             {PROBLEM_MESSAGES[week.problem]}
           </Text>
           {week.problem === "access-denied" ? null : (
@@ -127,17 +127,17 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
           currentCentavos={summary.faturamentoCentavos}
           previousCentavos={summary.semanaAnterior.faturamentoCentavos}
         />
-        <Text style={TABULAR} className="font-sans-semibold text-3xl text-ink">
+        <Text style={TABULAR} className="font-sans-bold text-title-1 text-ink">
           {formatMoney(summary.faturamentoCentavos)}
         </Text>
         <Variation summary={summary} />
       </Card>
 
       <Card title="Clientes em atraso">
-        <Text style={TABULAR} className="font-sans-semibold text-3xl text-ink">
+        <Text style={TABULAR} className="font-sans-bold text-title-1 text-ink">
           {String(clientesEmAtraso.quantidade)}
         </Text>
-        <Text style={TABULAR} className="font-sans text-sm text-ink-muted">
+        <Text style={TABULAR} className="font-sans text-body text-ink-muted">
           {`${formatMoney(clientesEmAtraso.vencidoCentavos)} vencidos`}
         </Text>
       </Card>
@@ -147,16 +147,16 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
           <>
             <Text
               style={TABULAR}
-              className="font-sans-semibold text-xl text-ink"
+              className="font-sans-bold text-title-2 text-ink"
             >
               {`${clientesEmRisco.alto} alto · ${clientesEmRisco.medio} médio`}
             </Text>
-            <Text className="font-sans text-sm text-ink-muted">
+            <Text className="font-sans text-body text-ink-muted">
               {`Calculado em ${formatDay(Date.parse(clientesEmRisco.calculadoEm))}`}
             </Text>
           </>
         ) : (
-          <Text className="font-sans text-base text-ink-muted">
+          <Text className="font-sans text-body text-ink-muted">
             Risco ainda não calculado
           </Text>
         )}
@@ -166,7 +166,7 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
         <SalespersonBars entries={summary.porVendedor} />
       </Card>
 
-      <Text className="text-center font-sans text-xs text-ink-muted">
+      <Text className="text-center font-sans-semibold text-caption text-ink-muted">
         {ultimaSincronizacao.titulosEm
           ? `Dados do ERP de ${formatDateTime(Date.parse(ultimaSincronizacao.titulosEm))}`
           : "Dados do ERP ainda não sincronizados."}
@@ -185,7 +185,7 @@ function Variation({ summary }: { summary: WeeklySummary }) {
 
   if (variation === null) {
     return (
-      <Text className="font-sans text-sm text-ink-muted">
+      <Text className="font-sans text-body text-ink-muted">
         Sem faturamento na semana anterior para comparar.
       </Text>
     );
@@ -202,7 +202,7 @@ function Variation({ summary }: { summary: WeeklySummary }) {
     <Text
       accessibilityLabel={`${spoken}${comparison}`}
       style={TABULAR}
-      className={`font-sans-medium text-sm ${shown > 0 ? "text-brand" : "text-ink"}`}
+      className={`font-sans-semibold text-body ${shown > 0 ? "text-brand" : "text-ink"}`}
     >
       {`${arrow}${comparison}`}
     </Text>
@@ -213,7 +213,7 @@ function Variation({ summary }: { summary: WeeklySummary }) {
 function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
   if (entries.length === 0) {
     return (
-      <Text className="font-sans text-base text-ink-muted">
+      <Text className="font-sans text-body text-ink-muted">
         Nenhum faturamento nesta semana.
       </Text>
     );
@@ -238,14 +238,14 @@ function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
         return (
           <View key={entry.codigoVendedor} testID="salesperson-row">
             <View className="mb-1 flex-row justify-between">
-              <Text className="font-sans text-sm text-ink">
+              <Text className="font-sans text-body text-ink">
                 {entry.vendedorNome
                   ? firstName(entry.vendedorNome)
                   : "Sem vendedor ativo"}
               </Text>
               <Text
                 style={TABULAR}
-                className="font-sans-medium text-sm text-ink"
+                className="font-sans-semibold text-body text-ink"
               >
                 {formatMoney(entry.faturamentoCentavos)}
               </Text>

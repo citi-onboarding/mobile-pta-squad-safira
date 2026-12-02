@@ -20,6 +20,12 @@ const container: Record<ButtonVariant, string> = {
   ghost: "bg-transparent",
 };
 
+const label: Record<ButtonVariant, string> = {
+  primary: "text-ink-inverse",
+  secondary: "text-brand",
+  ghost: "text-brand",
+};
+
 // The spinner takes a color prop, not a class, so it reads the raw tokens.
 const spinner: Record<ButtonVariant, string> = {
   primary: colors.ink.inverse,
@@ -27,11 +33,10 @@ const spinner: Record<ButtonVariant, string> = {
   ghost: colors.brand.DEFAULT,
 };
 
-const label: Record<ButtonVariant, string> = {
-  primary: "text-ink-inverse",
-  secondary: "text-brand",
-  ghost: "text-brand",
-};
+// Disabled looks the same in every variant: a Névoa fill with Ardósia text,
+// at full opacity so the text keeps its contrast (DESIGN.md).
+const disabledContainer = "bg-disabled";
+const disabledLabel = "text-on-disabled";
 
 export function Button({
   label: text,
@@ -51,16 +56,20 @@ export function Button({
       disabled={isInactive}
       onPress={onPress}
       className={`min-h-12 flex-row items-center justify-center rounded-md px-5 py-3 ${
-        container[variant]
-      } ${isInactive ? "opacity-50" : ""}`}
+        disabled ? disabledContainer : container[variant]
+      }`}
     >
       {loading ? (
         <ActivityIndicator
-          color={spinner[variant]}
+          color={disabled ? colors["on-disabled"] : spinner[variant]}
           testID={testID ? `${testID}-loading` : undefined}
         />
       ) : (
-        <Text className={`font-sans-medium text-base ${label[variant]}`}>
+        <Text
+          className={`font-sans-semibold text-body ${
+            disabled ? disabledLabel : label[variant]
+          }`}
+        >
           {text}
         </Text>
       )}

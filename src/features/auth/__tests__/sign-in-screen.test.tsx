@@ -93,6 +93,20 @@ describe("SignInScreen", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("outlines the field in error in Pitanga and the other in the outline color", async () => {
+    await renderWithProviders(<SignInScreen />);
+
+    await signIn("", "segredo");
+
+    await screen.findByText("Preencha o e-mail.");
+    expect(screen.getByLabelText("E-mail").props.className).toContain(
+      "border-danger",
+    );
+    expect(screen.getByLabelText("Senha").props.className).toContain(
+      "border-input",
+    );
+  });
+
   it("asks for the password without calling the server", async () => {
     await renderWithProviders(<SignInScreen />);
 

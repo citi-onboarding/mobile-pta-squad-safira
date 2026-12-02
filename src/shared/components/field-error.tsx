@@ -12,7 +12,7 @@ export function FieldError({ message }: { message: string }) {
       className="mt-2 flex-row items-center gap-1.5"
     >
       <AlertIcon size={14} />
-      <Text className="flex-1 font-sans text-sm text-danger">{message}</Text>
+      <Text className="flex-1 font-sans text-body text-danger">{message}</Text>
     </View>
   );
 }

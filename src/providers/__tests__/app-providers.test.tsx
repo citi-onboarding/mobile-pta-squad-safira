@@ -55,7 +55,7 @@ describe("AppProviders", () => {
     await waitFor(() => expect(SplashScreen.hideAsync).toHaveBeenCalled());
   });
 
-  it("loads Inter in the light, regular, medium and semibold weights", async () => {
+  it("loads Inter in the light, regular, medium, semibold and bold faces", async () => {
     await mount();
 
     expect(useFonts).toHaveBeenCalledWith({
@@ -63,6 +63,7 @@ describe("AppProviders", () => {
       Inter_400Regular: "Inter_400Regular",
       Inter_500Medium: "Inter_500Medium",
       Inter_600SemiBold: "Inter_600SemiBold",
+      Inter_700Bold: "Inter_700Bold",
     });
   });
 

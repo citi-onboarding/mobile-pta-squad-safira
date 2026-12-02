@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 /**
  * Screens pick an Inter face by its own class (`font-sans-semibold`), never by
@@ -23,7 +24,7 @@ function sourceFiles(dir) {
 
 describe("font classes", () => {
   it("uses no Tailwind font-weight class in the app code", () => {
-    const root = new URL("../../src/", import.meta.url).pathname;
+    const root = fileURLToPath(new URL("../../src/", import.meta.url));
     const offenders = sourceFiles(root).filter((file) =>
       WEIGHT_CLASS.test(fs.readFileSync(file, "utf8")),
     );

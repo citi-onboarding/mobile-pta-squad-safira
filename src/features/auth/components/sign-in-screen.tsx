@@ -43,11 +43,11 @@ function checkFields(email: string, senha: string): FieldErrors {
   return errors;
 }
 
-// The field border is Ardósia, the darkest neutral token, so it keeps 3:1
-// against white until the `input` token of DESIGN.md reaches the app.
+// Fields are outlined with the `input` token, which keeps 3:1 against the
+// surface and the page; a field in error is outlined in Pitanga (DESIGN.md).
 function inputClass(hasError: boolean): string {
-  return `min-h-12 rounded-md border bg-surface px-4 py-3 font-sans text-base text-ink ${
-    hasError ? "border-danger" : "border-ink-muted"
+  return `min-h-12 rounded-md border bg-surface px-4 py-3 font-sans text-body text-ink ${
+    hasError ? "border-danger" : "border-input"
   }`;
 }
 
@@ -108,16 +108,18 @@ export function SignInScreen() {
           </View>
           <Text
             accessibilityRole="header"
-            className="font-sans-semibold text-2xl text-ink"
+            className="font-sans-bold text-title-2 text-ink"
           >
             Comercial
           </Text>
-          <Text className="mt-2 text-center font-sans text-base text-ink-muted">
+          <Text className="mt-2 text-center font-sans text-body text-ink-muted">
             Entre com o mesmo e-mail e senha do portal.
           </Text>
         </View>
 
-        <Text className="mb-2 font-sans-medium text-sm text-ink">E-mail</Text>
+        <Text className="mb-2 font-sans-semibold text-body text-ink">
+          E-mail
+        </Text>
         <TextInput
           accessibilityLabel="E-mail"
           value={email}
@@ -137,7 +139,7 @@ export function SignInScreen() {
         />
         {fieldErrors.email ? <FieldError message={fieldErrors.email} /> : null}
 
-        <Text className="mb-2 mt-4 font-sans-medium text-sm text-ink">
+        <Text className="mb-2 mt-4 font-sans-semibold text-body text-ink">
           Senha
         </Text>
         <TextInput
