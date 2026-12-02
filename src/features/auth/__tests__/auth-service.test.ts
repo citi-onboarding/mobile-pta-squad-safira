@@ -1,6 +1,7 @@
 import { jsonResponse, mockFetch } from "@test/mocks/http";
 import { networkFailure } from "@test/mocks/http-routes";
 
+import { env } from "@/config/env";
 import { HttpError } from "@/services/http";
 
 import { authService } from "../services/auth-service";
@@ -24,7 +25,7 @@ describe("authService", () => {
       });
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "http://localhost:3001/auth/login",
+        `${env.apiBaseUrl}/auth/login`,
         expect.objectContaining({
           method: "POST",
           body: JSON.stringify({
@@ -53,7 +54,7 @@ describe("authService", () => {
 
       await expect(authService.getSession()).resolves.toEqual(MANAGER);
       expect(fetchMock).toHaveBeenCalledWith(
-        "http://localhost:3001/auth/me",
+        `${env.apiBaseUrl}/auth/me`,
         expect.objectContaining({ method: "GET" }),
       );
     });
@@ -83,7 +84,7 @@ describe("authService", () => {
       await authService.signOut();
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "http://localhost:3001/auth/logout",
+        `${env.apiBaseUrl}/auth/logout`,
         expect.objectContaining({ method: "POST" }),
       );
     });

@@ -1,6 +1,7 @@
 import { weeklySummaryResponse } from "@test/fixtures/weekly-summary";
 import { jsonResponse, mockFetch } from "@test/mocks/http";
 
+import { env } from "@/config/env";
 import { HttpError } from "@/services/http";
 
 import { weeklySummaryService } from "../services/weekly-summary-service";
@@ -14,7 +15,7 @@ describe("weeklySummaryService", () => {
     await weeklySummaryService.getCurrentWeek();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:3001/painel/semana",
+      `${env.apiBaseUrl}/painel/semana`,
       expect.objectContaining({ method: "GET" }),
     );
   });
