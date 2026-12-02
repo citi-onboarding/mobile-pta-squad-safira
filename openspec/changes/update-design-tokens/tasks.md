@@ -33,3 +33,9 @@
 - [ ] 5.2 Check by hand on web at 390 px and on Android: sizes, field outlines, disabled button; add the web version to an iPhone Home Screen and check the icon.
 - [x] 5.3 Write `docs/changes/update-design-tokens.md`.
 - [x] 5.4 Note in the pull request that the `add-design-system` "Inter typeface" scenario becomes five faces when both changes are archived.
+
+## 6. PM review (#9)
+
+- [x] 6.1 Build the tooling tests' source root with `fileURLToPath`, so the scan works on Windows and on paths with accents or spaces.
+- [x] 6.2 Extend the type scale check to arbitrary size classes (`text-[13px]`) and numeric `fontSize` in styles and SVG props.
+- [x] 6.3 Correct the design's risk entry: the check on Android and web after the size change is still task 5.2.

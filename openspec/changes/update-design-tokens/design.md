@@ -66,7 +66,7 @@ Under Jest, NativeWind leaves `className` as a prop and does not resolve it to a
 
 - [The `add-design-system` spec says Inter loads in four weights] → This change adds the bold face as a separate requirement. Both changes are unarchived; when they are archived, the "Inter typeface" scenario of `add-design-system` must be updated to five faces. Recorded as a task.
 - [Replacing Tailwind's default sizes breaks any class outside the scale] → Intended. The tooling test and the typecheck run before merge; no third-party component in `src/` relies on the default sizes.
-- [Sizes grow slightly (14 → 15 px, 30 → 32 px)] → Checked by hand at 390 px and on a small Android screen, as `AGENTS.md` asks.
+- [Sizes grow slightly (14 → 15 px, 30 → 32 px)] → `AGENTS.md` asks for a check by hand on Android and web, on two screen sizes. Only the iPhone home screen icon was checked; the sign-in and weekly screens still need the check on Android and web after this change.
 - [Branch depends on MOB-01 (`feat/managerWeeklySummary`), not merged yet] → The pull request lists the dependency; it is rebased on `develop` after MOB-01 merges.
 
 ## Migration Plan
