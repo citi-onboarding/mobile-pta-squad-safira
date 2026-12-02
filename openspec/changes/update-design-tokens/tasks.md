@@ -1,0 +1,35 @@
+## 1. SDD
+
+- [x] 1.1 Write proposal, design, spec and tasks for `update-design-tokens`.
+- [ ] 1.2 Validate with `pnpm spec:validate` and get the developer's confirmation.
+
+## 2. Red
+
+- [ ] 2.1 Developer writes the failing tests for every scenario:
+  - tokens: the five scale sizes and line heights, `input` at 3:1 on surface and background, `on-disabled` on `disabled` at 4.5:1, `sans-bold` face (`src/styles/__tests__/tokens.test.ts`);
+  - provider: Inter in five faces before the splash hides (`src/providers/__tests__/app-providers.test.tsx`);
+  - button: disabled primary, secondary and ghost use `bg-disabled` and `text-on-disabled`; disabled ignores presses (`src/shared/components/__tests__/button.test.tsx`);
+  - sign-in: the field in error uses `border-danger`, the other keeps `border-input` (`src/features/auth/__tests__/sign-in-screen.test.tsx`);
+  - source: no text size outside the scale (`tests/tooling/type-scale.test.mjs`);
+  - web: `+html.tsx` declares the touch icon and the title, and `public/apple-touch-icon.png` is 180 × 180 on Marinho (`tests/tooling/app-config.test.mjs`).
+- [ ] 2.2 Run the tests and confirm they fail for the expected reason.
+
+## 3. Green
+
+- [ ] 3.1 Add `input`, `disabled`, `on-disabled`, `sans-bold` and `fontSize` to `tokens.json`; export `fontSize` from `tokens.ts`; set `theme.fontSize` in `tailwind.config.js` (D1, D3, D4).
+- [ ] 3.2 Load `Inter_700Bold` in the provider and in the font mock (D3).
+- [ ] 3.3 Apply the disabled colors to the button (D5).
+- [ ] 3.4 Move the shared components and the MOB-01 screens onto the scale and outline the fields with `input` (D2).
+- [ ] 3.5 Add `src/app/+html.tsx` and `public/apple-touch-icon.png` (D6).
+- [ ] 3.6 Run the tests and confirm they pass.
+
+## 4. Refactor
+
+- [ ] 4.1 Run the `distrilux-ui` skill once and fix what it reports; review names and comments without changing behavior; tests stay green.
+
+## 5. Consolidation
+
+- [ ] 5.1 Run `pnpm verify` (typecheck, lint, tests, tooling tests, strict OpenSpec validation, skills check) and `pnpm build` (assets and a web route document changed).
+- [ ] 5.2 Check by hand on web at 390 px and on Android: sizes, field outlines, disabled button; add the web version to an iPhone Home Screen and check the icon.
+- [ ] 5.3 Write `docs/changes/update-design-tokens.md`.
+- [ ] 5.4 Note in the pull request that the `add-design-system` "Inter typeface" scenario becomes five faces when both changes are archived.
