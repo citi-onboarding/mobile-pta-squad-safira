@@ -10,6 +10,10 @@ module.exports = {
 
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
 
+  // Jest 30 also collects `.mjs` tests; the tooling tests run on node:test
+  // (`pnpm test:tooling`), not on Jest.
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/tests/tooling/"],
+
   // These aliases must agree with tsconfig.json. Order matters:
   // "@/assets/*" is more specific and has to be evaluated before "@/*".
   moduleNameMapper: {

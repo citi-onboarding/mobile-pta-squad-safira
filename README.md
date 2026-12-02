@@ -10,7 +10,7 @@
 
 | Layer   | Choice                                            |
 | ------- | ------------------------------------------------- |
-| Runtime | Expo SDK 57 · React Native 0.86 · React 19        |
+| Runtime | Expo SDK 58 · React Native 0.88 · React 19        |
 | Routing | expo-router (file-based, `src/app/`)              |
 | Styling | NativeWind 4 (Tailwind 3) with tokens             |
 | Tests   | Jest (jest-expo) + Testing Library                |
