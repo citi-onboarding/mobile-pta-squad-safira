@@ -1,0 +1,148 @@
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect } from "react";
+
+import { HttpError, onUnauthorized } from "@/services/http";
+
+import {
+  SIGN_IN_FAILURE_MESSAGE,
+  TOO_MANY_ATTEMPTS_MESSAGE,
+  WRONG_CREDENTIALS_MESSAGE,
+} from "../messages";
+import { authService } from "../services/auth-service";
+import type { Credentials, Session } from "../types";
+
+/**
+ * The session as the app sees it: the signed-in sales manager, or nobody.
+ * `accessDenied` says that the last person who got in had another role and was
+ * signed out, so the sign-in can explain why (US-016).
+ */
+export type SessionState = {
+  user: Session | null;
+  accessDenied: boolean;
+};
+
+export const SESSION_QUERY_KEY = ["auth", "session"] as const;
+
+const SIGNED_OUT: SessionState = { user: null, accessDenied: false };
+const ACCESS_DENIED: SessionState = { user: null, accessDenied: true };
+
+/** Only the sales manager uses the app (US-016). */
+export function isManager(user: Session | null): boolean {
+  return user?.papel === "GERENTE";
+}
+
+/**
+ * The single place that applies the sales-manager-only rule, on startup and
+ * after a sign-in. Another role is signed out on the server, not only hidden.
+ */
+async function admit(user: Session | null): Promise<SessionState> {
+  if (!user) return SIGNED_OUT;
+  if (isManager(user)) return { user, accessDenied: false };
+
+  await authService.signOut().catch(() => undefined);
+  return ACCESS_DENIED;
+}
+
+async function fetchSession(): Promise<SessionState> {
+  return admit(await authService.getSession());
+}
+
+/** Forgets the session and every piece of server data read with it. */
+function endSession(queryClient: QueryClient, state: SessionState) {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
+  });
+  queryClient.setQueryData(SESSION_QUERY_KEY, state);
+}
+
+/**
+ * Asks the portal server, once, whether a session exists. While it is mounted,
+ * a 401 to any request ends the session, so the route guard opens the sign-in.
+ */
+export function useSession() {
+  const queryClient = useQueryClient();
+
+  useEffect(
+    () => onUnauthorized(() => endSession(queryClient, SIGNED_OUT)),
+    [queryClient],
+  );
+
+  return useQuery({
+    queryKey: SESSION_QUERY_KEY,
+    queryFn: fetchSession,
+    staleTime: Infinity,
+  });
+}
+
+/** Reads the session already known, without asking the server. */
+export function useKnownSession(): SessionState {
+  const { data } = useQuery({
+    queryKey: SESSION_QUERY_KEY,
+    queryFn: fetchSession,
+    enabled: false,
+    staleTime: Infinity,
+  });
+
+  return data ?? SIGNED_OUT;
+}
+
+/**
+ * Forgets that the last person was refused, so the explanation does not stay
+ * on screen once someone tries to sign in again.
+ */
+export function useDismissAccessDenied(): () => void {
+  const queryClient = useQueryClient();
+
+  return () => {
+    const known = queryClient.getQueryData<SessionState>(SESSION_QUERY_KEY);
+    if (known?.accessDenied) {
+      queryClient.setQueryData(SESSION_QUERY_KEY, SIGNED_OUT);
+    }
+  };
+}
+
+export function useIsManager(): boolean {
+  return isManager(useKnownSession().user);
+}
+
+export function signInErrorMessage(error: unknown): string {
+  if (error instanceof HttpError) {
+    if (error.status === 401) return WRONG_CREDENTIALS_MESSAGE;
+    if (error.status === 429) return TOO_MANY_ATTEMPTS_MESSAGE;
+  }
+  return SIGN_IN_FAILURE_MESSAGE;
+}
+
+/** Signs in, then asks the server who got in (the card's order). */
+export function useSignIn() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (credentials: Credentials) => {
+      await authService.signIn(credentials);
+      const state = await fetchSession();
+      // The server accepted the credentials but has no session for the app
+      // (the cookie was not kept), so the sign-in did not work.
+      if (!state.user && !state.accessDenied) {
+        throw new Error("The session was not kept after signing in.");
+      }
+      return state;
+    },
+    onSuccess: (state) => queryClient.setQueryData(SESSION_QUERY_KEY, state),
+  });
+}
+
+/** Ends the session on the server; the app forgets it even when offline. */
+export function useSignOut() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => authService.signOut().catch(() => undefined),
+    onSettled: () => endSession(queryClient, SIGNED_OUT),
+  });
+}

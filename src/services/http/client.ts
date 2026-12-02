@@ -45,6 +45,9 @@ async function request<T>(
     response = await fetch(url, {
       method,
       signal: controller.signal,
+      // The session is the back end's HttpOnly cookie (ADR 0001). Native
+      // fetch keeps and sends it on its own; the browser (Expo web) needs this.
+      credentials: "include",
       headers: {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
@@ -68,6 +71,10 @@ async function request<T>(
   const payload = await parseBody(response);
 
   if (!response.ok) {
+    if (response.status === 401) {
+      unauthorizedListeners.forEach((listener) => listener());
+    }
+
     throw new HttpError(
       response.status,
       `${method} ${url} responded ${response.status}.`,
@@ -118,3 +125,19 @@ export const httpClient = {
     options?: Omit<RequestOptions, "method" | "body">,
   ) => request<T>(path, { ...options, method: "DELETE" }),
 };
+
+type UnauthorizedListener = () => void;
+
+const unauthorizedListeners = new Set<UnauthorizedListener>();
+
+/**
+ * Subscribes to 401 answers: the server says the session is over. Features
+ * that cannot know each other (R2) learn about the end of the session here.
+ * Returns the function that unsubscribes.
+ */
+export function onUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}

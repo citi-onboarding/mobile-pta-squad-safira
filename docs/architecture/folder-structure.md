@@ -7,11 +7,15 @@ The full tree. Anything marked ⚠️ belongs to the template, not to your proje
 nativewind-boilerplate/
 ├─ src/
 │  ├─ app/                      # expo-router — ROUTES AND LAYOUTS ONLY (R1)
-│  │  ├─ _layout.tsx            #   mounts the providers, renders <Slot/>
-│  │  └─ index.tsx              #   the "/" route — just calls the screen
+│  │  ├─ _layout.tsx            #   providers, session gate, protected groups
+│  │  ├─ (auth)/entrar.tsx      #   sign-in, only without a session
+│  │  └─ (app)/                 #   only with a sales manager session
+│  │     ├─ _layout.tsx         #   greeting and "Sair" above the screens
+│  │     └─ index.tsx           #   "/" — Esta semana
 │  │
 │  ├─ features/                 # domain modules, isolated from each other (R2)
-│  │  └─ example/               # ⚠️ DELETE when starting your project
+│  │  ├─ auth/                  # sign-in, session, sales-manager rule
+│  │  └─ weekly-summary/        # the week's numbers (each feature has the same layout)
 │  │     ├─ components/         #   what draws
 │  │     ├─ hooks/              #   the screen's state
 │  │     ├─ services/           #   the domain's API calls

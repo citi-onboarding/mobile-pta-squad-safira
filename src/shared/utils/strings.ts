@@ -29,3 +29,8 @@ export function initials(fullName: string, count = 2): string {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+/** First name of a full name, as people are greeted on screen. */
+export function firstName(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? "";
+}

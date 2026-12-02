@@ -1,4 +1,4 @@
-import { initials, truncate } from "../strings";
+import { firstName, initials, truncate } from "../strings";
 
 describe("truncate", () => {
   it("returns the original text when it already fits", () => {
@@ -35,5 +35,19 @@ describe("initials", () => {
 
   it("returns an empty string for blank input", () => {
     expect(initials("   ")).toBe("");
+  });
+});
+
+describe("firstName", () => {
+  it("keeps only the first name", () => {
+    expect(firstName("Fernanda Cavalcanti")).toBe("Fernanda");
+  });
+
+  it("ignores spaces around and between the names", () => {
+    expect(firstName("  Patrícia   Lima ")).toBe("Patrícia");
+  });
+
+  it("keeps a single name as it is", () => {
+    expect(firstName("Renata")).toBe("Renata");
   });
 });

@@ -17,6 +17,14 @@ declare module "*.svg" {
   export default content;
 }
 
+// Metro resolves an image to a numeric asset id that <Image source> accepts.
+declare module "*.png" {
+  import type { ImageSourcePropType } from "react-native";
+
+  const content: ImageSourcePropType;
+  export default content;
+}
+
 // NativeWind consumes the CSS through Metro; to TypeScript it is just a
 // side-effect import with no type.
 declare module "*.css" {

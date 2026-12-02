@@ -34,8 +34,9 @@ const environment = (process.env.EXPO_PUBLIC_ENV ??
   "development") as Environment;
 
 export const env: Env = {
-  apiBaseUrl:
-    process.env.EXPO_PUBLIC_API_URL ?? "https://jsonplaceholder.typicode.com",
+  // The portal back end running on this computer (`pnpm dev` in the back end
+  // repository). On a phone, set EXPO_PUBLIC_API_URL to the computer's LAN IP.
+  apiBaseUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3001",
   environment,
   isProduction: environment === "production",
 };

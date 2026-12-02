@@ -1,6 +1,8 @@
 import { useFonts } from "@expo-google-fonts/inter";
+import { QueryClientContext } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
+import { useContext } from "react";
 import { Text } from "react-native";
 
 import { TEST_METRICS, render, screen, waitFor } from "@test/render";
@@ -71,5 +73,21 @@ describe("AppProviders", () => {
 
     expect(screen.queryByText("content")).not.toBeOnTheScreen();
     expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+  });
+  it("gives the app a query client for server data", async () => {
+    function QueryClientProbe() {
+      const client = useContext(QueryClientContext);
+      return <Text>{client ? "query client" : "no query client"}</Text>;
+    }
+
+    await render(
+      <AppProviders initialMetrics={TEST_METRICS}>
+        <QueryClientProbe />
+      </AppProviders>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText("query client")).toBeOnTheScreen(),
+    );
   });
 });

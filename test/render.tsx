@@ -1,5 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, type RenderOptions } from "@testing-library/react-native";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactElement, type ReactNode, useState } from "react";
 import { type Metrics, SafeAreaProvider } from "react-native-safe-area-context";
 
 /**
@@ -21,11 +22,29 @@ export const TEST_METRICS: Metrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+/**
+ * A fresh query client per render, so no cached response leaks from one test
+ * into the next, with no automatic retry (the app has none either) and no
+ * garbage collection timer left running after the test.
+ */
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { retry: false, gcTime: Infinity },
+    },
+  });
+}
+
 function Providers({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(createTestQueryClient);
+
   return (
-    <SafeAreaProvider initialMetrics={TEST_METRICS}>
-      {children}
-    </SafeAreaProvider>
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider initialMetrics={TEST_METRICS}>
+        {children}
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }
 
