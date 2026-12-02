@@ -50,7 +50,7 @@ Close the gaps between the app and the web `DESIGN.md` that the `distrilux-ui` r
 - `pnpm verify` on macOS: typecheck, lint (no warnings), 16 suites and 133 tests, 32 tooling tests, strict OpenSpec validation (3 passed) and skills check all passed.
 - `pnpm format:check`: passed.
 - `pnpm build` on macOS: iOS, Android and web bundles exported; static web rendering with 6 routes, using `src/app/+html.tsx`.
-- Manual check on an iPhone (web version, Home Screen icon, sign-in and weekly screen): not done yet; planned with the squad manager. Android: not checked (the developer has no Android device).
+- Manual check on an iPhone (Safari, web version): adding the app to the Home Screen shows the DistriLux logo on Marinho. The sign-in and weekly screens were not rechecked by hand after this change. Android: not checked (the developer has no Android device).
 - `pnpm run doctor`: not applicable; no dependency or `app.json` change.
 
 ## Related artifacts
