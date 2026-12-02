@@ -56,4 +56,33 @@ describe("Button", () => {
       expect(screen.getByTestId("btn-loading")).toHaveProp("color", color);
     },
   );
+
+  // NativeWind leaves className as a prop under Jest; the token test checks
+  // the values and the contrast of these classes (design D7).
+  it.each(["primary", "secondary", "ghost"] as const)(
+    "shows a disabled %s button in Névoa with Ardósia text",
+    async (variant) => {
+      await renderWithProviders(
+        <Button label="Save" variant={variant} disabled testID="btn" />,
+      );
+
+      expect(screen.getByTestId("btn").props.className).toContain(
+        "bg-disabled",
+      );
+      expect(screen.getByTestId("btn").props.className).not.toContain(
+        "opacity-50",
+      );
+      expect(screen.getByText("Save").props.className).toContain(
+        "text-on-disabled",
+      );
+    },
+  );
+
+  it("writes the label in the semibold body style", async () => {
+    await renderWithProviders(<Button label="Save" testID="btn" />);
+
+    expect(screen.getByText("Save").props.className).toContain(
+      "font-sans-semibold text-body",
+    );
+  });
 });

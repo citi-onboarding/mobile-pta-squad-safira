@@ -1,4 +1,4 @@
-import { colors as colorTokens, fontFamily } from "../tokens";
+import tokens, { colors as colorTokens, fontFamily } from "../tokens";
 
 /**
  * The brand rules for color live in the web repository's DESIGN.md
@@ -17,6 +17,8 @@ const PALETTE = {
   pitanga: "#C62839",
   white: "#FFFFFF",
   errorBackground: "#FCE6E9",
+  // Field outline of DESIGN.md: Névoa is too faint for the 3:1 an outline needs.
+  input: "#7C8BA8",
 };
 
 type ColorTree = { [name: string]: string | ColorTree };
@@ -87,6 +89,7 @@ describe("color tokens", () => {
     ["ink-inverse", "brand"],
     ["danger", "surface"],
     ["danger", "danger-surface"],
+    ["on-disabled", "disabled"],
   ])("%s on %s has a contrast of at least 4.5:1", (text, background) => {
     expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(
       4.5,
@@ -116,9 +119,45 @@ describe("font tokens", () => {
       sans: ["Inter_400Regular"],
       "sans-medium": ["Inter_500Medium"],
       "sans-semibold": ["Inter_600SemiBold"],
+      "sans-bold": ["Inter_700Bold"],
     });
     for (const name of Object.keys(fontFamily)) {
       expect(WEIGHT_NAMES).not.toContain(name);
     }
+  });
+});
+
+describe("field outline", () => {
+  it.each(["surface", "background"])(
+    "outlines fields with at least 3:1 against the %s",
+    (background) => {
+      expect(
+        contrast(color("input"), color(background)),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
+describe("disabled colors", () => {
+  it("fills disabled controls with Névoa and writes them in Ardósia", () => {
+    expect(color("disabled").toUpperCase()).toBe(PALETTE.nevoa);
+    expect(color("on-disabled").toUpperCase()).toBe(PALETTE.ardosia);
+  });
+});
+
+describe("type scale", () => {
+  // Read through the default export: the named export arrives with the scale.
+  const { fontSize } = tokens as typeof tokens & {
+    fontSize?: Record<string, unknown>;
+  };
+
+  it("offers exactly the five sizes of the DESIGN.md scale", () => {
+    expect(fontSize).toEqual({
+      "title-1": ["32px", { lineHeight: "40px" }],
+      "title-2": ["24px", { lineHeight: "32px" }],
+      "title-3": ["16px", { lineHeight: "24px" }],
+      body: ["15px", { lineHeight: "24px" }],
+      caption: ["12px", { lineHeight: "16px" }],
+    });
   });
 });

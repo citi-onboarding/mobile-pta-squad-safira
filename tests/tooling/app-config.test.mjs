@@ -138,3 +138,33 @@ describe("appearance", () => {
     assert.equal(expo.userInterfaceStyle, "light");
   });
 });
+
+describe("web Home Screen icon", () => {
+  // The web version added to an iPhone Home Screen (change update-design-tokens).
+  const touchIcon = new URL("public/apple-touch-icon.png", root);
+
+  it("declares the touch icon and the Home Screen title", () => {
+    const document = fs.readFileSync(
+      new URL("src/app/+html.tsx", root),
+      "utf8",
+    );
+
+    assert.match(
+      document,
+      /rel="apple-touch-icon"\s+href="\/apple-touch-icon\.png"/,
+    );
+    assert.match(
+      document,
+      /name="apple-mobile-web-app-title"\s+content="DistriLux"/,
+    );
+  });
+
+  it("draws the touch icon on a 180 × 180 Marinho square", () => {
+    const icon = readPng(touchIcon);
+    const corner = icon.corner();
+
+    assert.deepEqual([icon.width, icon.height], [180, 180]);
+    assert.equal(hex(corner), MARINHO);
+    assert.equal(corner[3], 255, "touch icon corner must be opaque");
+  });
+});

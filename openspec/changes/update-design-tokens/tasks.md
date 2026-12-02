@@ -1,18 +1,18 @@
 ## 1. SDD
 
 - [x] 1.1 Write proposal, design, spec and tasks for `update-design-tokens`.
-- [ ] 1.2 Validate with `pnpm spec:validate` and get the developer's confirmation.
+- [x] 1.2 Validate with `pnpm spec:validate` and get the developer's confirmation.
 
 ## 2. Red
 
-- [ ] 2.1 Developer writes the failing tests for every scenario:
+- [x] 2.1 Developer writes the failing tests for every scenario:
   - tokens: the five scale sizes and line heights, `input` at 3:1 on surface and background, `on-disabled` on `disabled` at 4.5:1, `sans-bold` face (`src/styles/__tests__/tokens.test.ts`);
   - provider: Inter in five faces before the splash hides (`src/providers/__tests__/app-providers.test.tsx`);
   - button: disabled primary, secondary and ghost use `bg-disabled` and `text-on-disabled`; disabled ignores presses (`src/shared/components/__tests__/button.test.tsx`);
   - sign-in: the field in error uses `border-danger`, the other keeps `border-input` (`src/features/auth/__tests__/sign-in-screen.test.tsx`);
   - source: no text size outside the scale (`tests/tooling/type-scale.test.mjs`);
   - web: `+html.tsx` declares the touch icon and the title, and `public/apple-touch-icon.png` is 180 × 180 on Marinho (`tests/tooling/app-config.test.mjs`).
-- [ ] 2.2 Run the tests and confirm they fail for the expected reason.
+- [x] 2.2 Run the tests and confirm they fail for the expected reason.
 
 ## 3. Green
 
