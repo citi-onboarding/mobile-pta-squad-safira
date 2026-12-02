@@ -33,7 +33,7 @@ See proposal.md (Why). The tokens live in `src/styles/tokens.json` and reach the
 | Card title                                      | `text-sm` medium              | `text-title-3` semibold            |
 | Field label, variation, bar values, header name | `text-sm`/`text-base` medium  | `text-body` semibold (body-strong) |
 | Body text, secondary lines, errors              | `text-sm`/`text-base` regular | `text-body` regular                |
-| ERP data line                                   | `text-xs`                     | `text-caption` regular             |
+| ERP data line                                   | `text-xs`                     | `text-caption` semibold            |
 | Button label                                    | `text-base` medium            | `text-body` semibold (body-strong) |
 
 Weights follow `DESIGN.md`: regular, semibold and bold. The medium face is no longer used by any text.

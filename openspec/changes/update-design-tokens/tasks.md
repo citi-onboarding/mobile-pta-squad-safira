@@ -16,12 +16,12 @@
 
 ## 3. Green
 
-- [ ] 3.1 Add `input`, `disabled`, `on-disabled`, `sans-bold` and `fontSize` to `tokens.json`; export `fontSize` from `tokens.ts`; set `theme.fontSize` in `tailwind.config.js` (D1, D3, D4).
-- [ ] 3.2 Load `Inter_700Bold` in the provider and in the font mock (D3).
-- [ ] 3.3 Apply the disabled colors to the button (D5).
-- [ ] 3.4 Move the shared components and the MOB-01 screens onto the scale and outline the fields with `input` (D2).
-- [ ] 3.5 Add `src/app/+html.tsx` and `public/apple-touch-icon.png` (D6).
-- [ ] 3.6 Run the tests and confirm they pass.
+- [x] 3.1 Add `input`, `disabled`, `on-disabled`, `sans-bold` and `fontSize` to `tokens.json`; export `fontSize` from `tokens.ts`; set `theme.fontSize` in `tailwind.config.js` (D1, D3, D4).
+- [x] 3.2 Load `Inter_700Bold` in the provider and in the font mock (D3).
+- [x] 3.3 Apply the disabled colors to the button (D5).
+- [x] 3.4 Move the shared components and the MOB-01 screens onto the scale and outline the fields with `input` (D2).
+- [x] 3.5 Add `src/app/+html.tsx` and `public/apple-touch-icon.png` (D6).
+- [x] 3.6 Run the tests and confirm they pass.
 
 ## 4. Refactor
 

@@ -31,7 +31,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   if (session.isError) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6">
-        <Text className="mb-6 text-center font-sans text-base text-ink">
+        <Text className="mb-6 text-center font-sans text-body text-ink">
           {CONNECTION_FAILURE_MESSAGE}
         </Text>
         <Button

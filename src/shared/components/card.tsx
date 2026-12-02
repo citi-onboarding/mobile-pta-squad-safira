@@ -11,7 +11,7 @@ export function Card({
 }) {
   return (
     <View className="gap-1 rounded-md border border-border bg-surface p-4">
-      <Text className="mb-1 font-sans-medium text-sm text-ink-muted">
+      <Text className="mb-1 font-sans-semibold text-title-3 text-ink-muted">
         {title}
       </Text>
       {children}

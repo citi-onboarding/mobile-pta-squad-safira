@@ -11,9 +11,10 @@
  */
 import tokens from "./tokens.json";
 
-export const { colors, fontFamily, radius } = tokens;
+export const { colors, fontFamily, fontSize, radius } = tokens;
 
 export type Colors = typeof colors;
 export type FontFamily = typeof fontFamily;
+export type FontSize = typeof fontSize;
 
 export default tokens;

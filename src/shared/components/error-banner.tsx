@@ -18,7 +18,7 @@ export function ErrorBanner({ message }: { message: string }) {
       <View className="pt-0.5">
         <AlertIcon />
       </View>
-      <Text className="flex-1 font-sans text-sm text-danger">{message}</Text>
+      <Text className="flex-1 font-sans text-body text-danger">{message}</Text>
     </View>
   );
 }

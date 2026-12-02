@@ -17,7 +17,7 @@ export function ManagerHeader() {
       style={{ paddingTop: insets.top + 8 }}
       className="flex-row items-center justify-between border-b border-border bg-surface px-6 pb-3"
     >
-      <Text className="font-sans-medium text-base text-ink">
+      <Text className="font-sans-semibold text-body text-ink">
         {user ? `Olá, ${firstName(user.nome)}` : ""}
       </Text>
       <Button
