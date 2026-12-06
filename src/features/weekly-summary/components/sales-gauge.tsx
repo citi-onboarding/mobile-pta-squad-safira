@@ -3,7 +3,7 @@ import Svg, { Circle, Line, Path } from "react-native-svg";
 
 import { colors } from "@/styles/tokens";
 
-import { gaugeReading } from "../utils/revenue-gauge";
+import { gaugeReading } from "../utils/sales-gauge";
 
 // Geometry of the visual proposal: a half circle of radius 100 centred at
 // (130, 126), drawn in a 276 × 148 box.
@@ -26,10 +26,10 @@ function arc(from: number, to: number): string {
 
 /**
  * The semicircular gauge of the visual proposal shown to the client: this
- * week's revenue as the needle and the filled arc, the previous week as a mark.
+ * week's sales as the needle and the filled arc, the previous week as a mark.
  * The numbers are written beside it, so it never carries information alone.
  */
-export function RevenueGauge({
+export function SalesGauge({
   currentCentavos,
   previousCentavos,
 }: {
@@ -47,7 +47,7 @@ export function RevenueGauge({
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Faturamento da semana comparado à semana anterior"
+      accessibilityLabel="Vendas da semana comparadas à semana anterior"
     >
       <Svg width="100%" height={148} viewBox="-8 -8 276 148">
         <Path

@@ -6,15 +6,15 @@
 
 export type WeeklySummaryResponse = {
   semana: { inicio: string; fim: string };
-  faturamentoCentavos: number;
-  semanaAnterior: { inicio: string; fim: string; faturamentoCentavos: number };
+  vendasCentavos: number;
+  semanaAnterior: { inicio: string; fim: string; vendasCentavos: number };
   variacaoPercentual: number | null;
   porVendedor: {
     codigoVendedor: string;
     vendedorNome: string | null;
-    faturamentoCentavos: number;
+    vendasCentavos: number;
   }[];
-  porUf: { uf: string; faturamentoCentavos: number }[];
+  porUf: { uf: string; vendasCentavos: number }[];
   clientesEmAtraso: { quantidade: number; vencidoCentavos: number };
   clientesEmRisco: { alto: number; medio: number; calculadoEm: string | null };
   ultimaSincronizacao: { titulosEm: string | null };
@@ -25,26 +25,26 @@ export function weeklySummaryResponse(
 ): WeeklySummaryResponse {
   return {
     semana: { inicio: "2026-11-30", fim: "2026-12-06" },
-    faturamentoCentavos: 112500,
+    vendasCentavos: 112500,
     semanaAnterior: {
       inicio: "2026-11-23",
       fim: "2026-11-29",
-      faturamentoCentavos: 100000,
+      vendasCentavos: 100000,
     },
     variacaoPercentual: 12.5,
     porVendedor: [
       {
         codigoVendedor: "Patrícia Lima",
         vendedorNome: "Patrícia Lima",
-        faturamentoCentavos: 75000,
+        vendasCentavos: 75000,
       },
       {
         codigoVendedor: "Rodrigo Alves",
         vendedorNome: "Rodrigo Alves",
-        faturamentoCentavos: 37500,
+        vendasCentavos: 37500,
       },
     ],
-    porUf: [{ uf: "PE", faturamentoCentavos: 112500 }],
+    porUf: [{ uf: "PE", vendasCentavos: 112500 }],
     clientesEmAtraso: { quantidade: 7, vencidoCentavos: 1250050 },
     clientesEmRisco: {
       alto: 3,
