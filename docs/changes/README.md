@@ -28,10 +28,11 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID                                                                           | Title                                            | Status      | Related ADRs |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- | ------------ |
-| [add-manager-sign-in-and-weekly-summary](add-manager-sign-in-and-weekly-summary.md) | Manager sign-in and "Esta semana" (MOB-01)       | in-progress | ADR-0001     |
-| [add-design-system](add-design-system.md)                                           | DistriLux identity in the manager app (FRONT-02) | in-progress | —            |
+| Change ID                                                                           | Title                                              | Status      | Related ADRs     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------- | ----------- | ---------------- |
+| [add-manager-sign-in-and-weekly-summary](add-manager-sign-in-and-weekly-summary.md) | Manager sign-in and "Esta semana" (MOB-01)         | in-progress | ADR-0001         |
+| [show-weekly-sales](show-weekly-sales.md)                                           | Sales of the week in the manager app (question 16) | in-progress | Backend ADR-0008 |
+| [add-design-system](add-design-system.md)                                           | DistriLux identity in the manager app (FRONT-02)   | in-progress | —                |
 
 <!--
 Add one row per change doc.

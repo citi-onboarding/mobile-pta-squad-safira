@@ -1,4 +1,4 @@
-import { gaugeReading } from "../utils/revenue-gauge";
+import { gaugeReading } from "../utils/sales-gauge";
 
 describe("gaugeReading", () => {
   it("scales to 25% above the larger week, rounded up to R$ 100.000", () => {

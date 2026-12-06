@@ -4,9 +4,9 @@ const SCALE_STEP_CENTAVOS = 10_000_000;
 export type GaugeReading = {
   /** The amount at the end of the arc, in cents. */
   scaleCentavos: number;
-  /** Where this week's revenue sits on the arc, from 0 to 1. */
+  /** Where this week's sales sit on the arc, from 0 to 1. */
   current: number;
-  /** Where the previous week's revenue sits on the arc, from 0 to 1. */
+  /** Where the previous week's sales sit on the arc, from 0 to 1. */
   previous: number;
 };
 

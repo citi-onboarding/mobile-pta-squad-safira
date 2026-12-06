@@ -22,8 +22,8 @@ import {
   useWeeklySummary,
   type WeeklySummaryProblem,
 } from "../hooks/use-weekly-summary";
-import type { SalespersonRevenue, WeeklySummary } from "../types";
-import { RevenueGauge } from "./revenue-gauge";
+import type { SalespersonSales, WeeklySummary } from "../types";
+import { SalesGauge } from "./sales-gauge";
 
 const PROBLEM_MESSAGES: Record<WeeklySummaryProblem, string> = {
   offline: "Erro ao conectar. Confira a conexão e tente novamente.",
@@ -121,14 +121,14 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
   return (
     <>
       <Card
-        title={`Faturamento da semana · ${formatWeekDay(semana.inicio)} a ${formatWeekDay(semana.fim)}`}
+        title={`Vendas da semana · ${formatWeekDay(semana.inicio)} a ${formatWeekDay(semana.fim)}`}
       >
-        <RevenueGauge
-          currentCentavos={summary.faturamentoCentavos}
-          previousCentavos={summary.semanaAnterior.faturamentoCentavos}
+        <SalesGauge
+          currentCentavos={summary.vendasCentavos}
+          previousCentavos={summary.semanaAnterior.vendasCentavos}
         />
         <Text style={TABULAR} className="font-sans-bold text-title-1 text-ink">
-          {formatMoney(summary.faturamentoCentavos)}
+          {formatMoney(summary.vendasCentavos)}
         </Text>
         <Variation summary={summary} />
       </Card>
@@ -186,14 +186,16 @@ function Variation({ summary }: { summary: WeeklySummary }) {
   if (variation === null) {
     return (
       <Text className="font-sans text-body text-ink-muted">
-        Sem faturamento na semana anterior para comparar.
+        {semanaAnterior.vendasCentavos < 0
+          ? "Comparação indisponível: saldo de vendas negativo na semana anterior."
+          : "Sem vendas na semana anterior para comparar."}
       </Text>
     );
   }
 
   // The arrow follows the number on screen, so 0,04% reads as no change.
   const shown = Math.round(variation * 10) / 10;
-  const comparison = `${formatPercent(variation)}% vs semana anterior (${formatMoney(semanaAnterior.faturamentoCentavos)})`;
+  const comparison = `${formatPercent(variation)}% vs semana anterior (${formatMoney(semanaAnterior.vendasCentavos)})`;
   const arrow = shown > 0 ? "▲ " : shown < 0 ? "▼ " : "";
   const spoken =
     shown > 0 ? "alta de " : shown < 0 ? "queda de " : "sem variação, ";
@@ -209,30 +211,25 @@ function Variation({ summary }: { summary: WeeklySummary }) {
   );
 }
 
-/** One bar per salesperson, as long as their share of the largest revenue. */
-function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
+/** One bar per salesperson, as long as their share of the largest sales. */
+function SalespersonBars({ entries }: { entries: SalespersonSales[] }) {
   if (entries.length === 0) {
     return (
       <Text className="font-sans text-body text-ink-muted">
-        Nenhum faturamento nesta semana.
+        Nenhuma venda nesta semana.
       </Text>
     );
   }
 
-  const largest = Math.max(
-    ...entries.map((entry) => entry.faturamentoCentavos),
-  );
+  const largest = Math.max(...entries.map((entry) => entry.vendasCentavos));
 
   return (
     <View className="gap-3">
       {entries.map((entry) => {
-        // A negative revenue (credit notes) draws an empty bar.
+        // Negative sales (credit notes) draw an empty bar.
         const share =
           largest > 0
-            ? Math.max(
-                0,
-                Math.round((entry.faturamentoCentavos / largest) * 100),
-              )
+            ? Math.max(0, Math.round((entry.vendasCentavos / largest) * 100))
             : 0;
 
         return (
@@ -247,7 +244,7 @@ function SalespersonBars({ entries }: { entries: SalespersonRevenue[] }) {
                 style={TABULAR}
                 className="font-sans-semibold text-body text-ink"
               >
-                {formatMoney(entry.faturamentoCentavos)}
+                {formatMoney(entry.vendasCentavos)}
               </Text>
             </View>
             <View className="h-2 rounded-sm bg-brand-light">

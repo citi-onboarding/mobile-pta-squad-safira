@@ -43,7 +43,7 @@ function answerSummary(...answers: RouteAnswer[]) {
 async function showSummary(...answers: RouteAnswer[]) {
   answerSummary(...answers);
   await renderWithProviders(<WeeklySummaryScreen />);
-  await findText("Faturamento da semana · 30/11 a 06/12");
+  await findText("Vendas da semana · 30/11 a 06/12");
 }
 
 async function pullToRefresh() {
@@ -65,8 +65,8 @@ describe("WeeklySummaryScreen", () => {
     expect(callsTo(fetchMock, "GET /painel/semana")).toHaveLength(1);
   });
 
-  describe("revenue of the week", () => {
-    it("shows the week, the revenue, and the growth", async () => {
+  describe("sales of the week", () => {
+    it("shows the week, the sales, and the growth", async () => {
       await showSummary(jsonResponse(weeklySummaryResponse()));
 
       expect(text("R$ 1.125,00")).toBeOnTheScreen();
@@ -79,9 +79,7 @@ describe("WeeklySummaryScreen", () => {
       await showSummary(jsonResponse(weeklySummaryResponse()));
 
       expect(
-        screen.getByLabelText(
-          "Faturamento da semana comparado à semana anterior",
-        ),
+        screen.getByLabelText("Vendas da semana comparadas à semana anterior"),
       ).toBeOnTheScreen();
     });
 
@@ -102,11 +100,11 @@ describe("WeeklySummaryScreen", () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
-            faturamentoCentavos: 200,
+            vendasCentavos: 200,
             semanaAnterior: {
               inicio: "2026-11-23",
               fim: "2026-11-29",
-              faturamentoCentavos: 300,
+              vendasCentavos: 300,
             },
             variacaoPercentual: -33.3,
           }),
@@ -121,11 +119,11 @@ describe("WeeklySummaryScreen", () => {
       ).toBeOnTheScreen();
     });
 
-    it("shows no arrow when the revenue did not change", async () => {
+    it("shows no arrow when the sales did not change", async () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
-            faturamentoCentavos: 100000,
+            vendasCentavos: 100000,
             variacaoPercentual: 0,
           }),
         ),
@@ -138,7 +136,7 @@ describe("WeeklySummaryScreen", () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
-            faturamentoCentavos: 100040,
+            vendasCentavos: 100040,
             variacaoPercentual: 0.04,
           }),
         ),
@@ -153,14 +151,14 @@ describe("WeeklySummaryScreen", () => {
       ).toBeOnTheScreen();
     });
 
-    it("explains when the previous week had no revenue", async () => {
+    it("explains when the previous week had no sales", async () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
             semanaAnterior: {
               inicio: "2026-11-23",
               fim: "2026-11-29",
-              faturamentoCentavos: 0,
+              vendasCentavos: 0,
             },
             variacaoPercentual: null,
           }),
@@ -168,7 +166,27 @@ describe("WeeklySummaryScreen", () => {
       );
 
       expect(
-        text("Sem faturamento na semana anterior para comparar."),
+        text("Sem vendas na semana anterior para comparar."),
+      ).toBeOnTheScreen();
+    });
+    it("explains why a negative previous week cannot be compared", async () => {
+      await showSummary(
+        jsonResponse(
+          weeklySummaryResponse({
+            semanaAnterior: {
+              inicio: "2026-11-23",
+              fim: "2026-11-29",
+              vendasCentavos: -10000,
+            },
+            variacaoPercentual: null,
+          }),
+        ),
+      );
+
+      expect(
+        text(
+          "Comparação indisponível: saldo de vendas negativo na semana anterior.",
+        ),
       ).toBeOnTheScreen();
     });
   });
@@ -219,7 +237,7 @@ describe("WeeklySummaryScreen", () => {
     });
   });
 
-  describe("revenue by salesperson", () => {
+  describe("sales by salesperson", () => {
     it("lists first names and amounts, largest first, with proportional bars", async () => {
       await showSummary(
         jsonResponse(
@@ -228,12 +246,12 @@ describe("WeeklySummaryScreen", () => {
               {
                 codigoVendedor: "Patrícia Lima",
                 vendedorNome: "Patrícia Lima",
-                faturamentoCentavos: 500000,
+                vendasCentavos: 500000,
               },
               {
                 codigoVendedor: "Rodrigo Alves",
                 vendedorNome: "Rodrigo Alves",
-                faturamentoCentavos: 250000,
+                vendasCentavos: 250000,
               },
             ],
           }),
@@ -254,7 +272,7 @@ describe("WeeklySummaryScreen", () => {
       expect(bars[1]).toHaveStyle({ width: "50%" });
     });
 
-    it("draws an empty bar for a negative revenue", async () => {
+    it("draws an empty bar for negative sales", async () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
@@ -262,12 +280,12 @@ describe("WeeklySummaryScreen", () => {
               {
                 codigoVendedor: "Patrícia Lima",
                 vendedorNome: "Patrícia Lima",
-                faturamentoCentavos: 100000,
+                vendasCentavos: 100000,
               },
               {
                 codigoVendedor: "Rodrigo Alves",
                 vendedorNome: "Rodrigo Alves",
-                faturamentoCentavos: -20000,
+                vendasCentavos: -20000,
               },
             ],
           }),
@@ -287,7 +305,7 @@ describe("WeeklySummaryScreen", () => {
               {
                 codigoVendedor: "Marcos Antigo",
                 vendedorNome: null,
-                faturamentoCentavos: 112500,
+                vendasCentavos: 112500,
               },
             ],
           }),
@@ -297,11 +315,11 @@ describe("WeeklySummaryScreen", () => {
       expect(text("Sem vendedor ativo")).toBeOnTheScreen();
     });
 
-    it("explains a week without revenue", async () => {
+    it("explains a week without sales", async () => {
       await showSummary(
         jsonResponse(
           weeklySummaryResponse({
-            faturamentoCentavos: 0,
+            vendasCentavos: 0,
             variacaoPercentual: -100,
             porVendedor: [],
             porUf: [],
@@ -309,7 +327,7 @@ describe("WeeklySummaryScreen", () => {
         ),
       );
 
-      expect(text("Nenhum faturamento nesta semana.")).toBeOnTheScreen();
+      expect(text("Nenhuma venda nesta semana.")).toBeOnTheScreen();
     });
   });
 
@@ -350,7 +368,7 @@ describe("WeeklySummaryScreen", () => {
         .mockReturnValue(Date.parse("2026-12-01T12:41:00.000Z"));
       await showSummary(
         jsonResponse(weeklySummaryResponse()),
-        jsonResponse(weeklySummaryResponse({ faturamentoCentavos: 200000 })),
+        jsonResponse(weeklySummaryResponse({ vendasCentavos: 200000 })),
       );
 
       now.mockReturnValue(Date.parse("2026-12-01T12:45:00.000Z"));
@@ -432,7 +450,7 @@ describe("WeeklySummaryScreen", () => {
       expect(
         screen.getByRole("button", { name: "Tentar de novo" }),
       ).toBeOnTheScreen();
-      expect(queryText("Faturamento da semana · 30/11 a 06/12")).toBeNull();
+      expect(queryText("Vendas da semana · 30/11 a 06/12")).toBeNull();
     });
 
     it("denies access without showing any number", async () => {
@@ -442,7 +460,7 @@ describe("WeeklySummaryScreen", () => {
 
       expect(await findText("Acesso só para a gerência.")).toBeOnTheScreen();
       await waitFor(() =>
-        expect(queryText("Faturamento da semana · 30/11 a 06/12")).toBeNull(),
+        expect(queryText("Vendas da semana · 30/11 a 06/12")).toBeNull(),
       );
     });
   });
