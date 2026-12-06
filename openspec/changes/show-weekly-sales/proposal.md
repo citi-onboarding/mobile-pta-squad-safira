@@ -5,9 +5,10 @@ At the follow-up meeting of 2026-12-02 (question 16), Fernanda, the sales manage
 ## What Changes
 
 - **BREAKING (server contract)** The app reads `vendasCentavos`, `semanaAnterior.vendasCentavos`, `porVendedor[].vendasCentavos`, and `porUf[].vendasCentavos` instead of `faturamentoCentavos`. It ships together with the backend change.
-- The week's block reads "Vendas da semana · {inicio} a {fim}", and the empty previous week "Sem vendas na semana anterior para comparar.".
+- The week's block reads "Vendas da semana · {inicio} a {fim}", and the empty previous week "Sem vendas na semana anterior para comparar.". A negative previous week, with no variation from the server, reads "Comparação indisponível: saldo de vendas negativo na semana anterior.".
 - The gauge's spoken label becomes "Vendas da semana comparadas à semana anterior".
 - The empty salesperson list reads "Nenhuma venda nesta semana.".
+- The custom web document renders the stylesheets, scripts, and document attributes that Expo Router 58 supplies. Without them the exported web app opened blank, which kept the change from being checked on the web.
 
 ## Capabilities
 
@@ -18,6 +19,7 @@ _None._
 ### Modified Capabilities
 
 - `weekly-summary`: "Revenue of the week", "Revenue gauge", and "Revenue by salesperson" become "Sales of the week", "Sales gauge", and "Sales by salesperson". The capability comes from the active change `add-manager-sign-in-and-weekly-summary`, which must be archived before this one.
+- `design-system`: adds "Web document loads the app", next to "Home Screen icon on the web" of the active change `update-design-tokens`.
 
 ## Impact
 
@@ -31,6 +33,7 @@ _None._
 ## In scope
 
 - Types, the screen texts, the gauge label, and the tests.
+- The web document fix, with its rendered HTML regression test.
 
 ## Out of scope
 

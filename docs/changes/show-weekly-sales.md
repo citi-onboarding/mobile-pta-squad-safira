@@ -48,9 +48,9 @@ Run on 2026-12-06:
 ## Related artifacts
 
 - Proposal: `openspec/changes/show-weekly-sales/proposal.md`
-- Specification: `openspec/changes/show-weekly-sales/specs/weekly-summary/spec.md`
+- Specification: `openspec/changes/show-weekly-sales/specs/weekly-summary/spec.md` and `openspec/changes/show-weekly-sales/specs/design-system/spec.md`
 - Tasks: `openspec/changes/show-weekly-sales/tasks.md`
-- Design: Not applicable (renaming and texts only).
+- Design: Not applicable (renaming, texts, and the web document fix).
 - ADR: Backend ADR-0008 (`docs/adr/0008-dashboard-sales-are-orders-placed.md`) defines sales as orders placed. A mobile ADR is unnecessary because the app adopts that contract through local changes to the weekly summary.
 
 ## Usage

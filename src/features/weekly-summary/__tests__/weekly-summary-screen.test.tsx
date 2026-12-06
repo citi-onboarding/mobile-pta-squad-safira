@@ -169,6 +169,7 @@ describe("WeeklySummaryScreen", () => {
         text("Sem vendas na semana anterior para comparar."),
       ).toBeOnTheScreen();
     });
+
     it("explains why a negative previous week cannot be compared", async () => {
       await showSummary(
         jsonResponse(
