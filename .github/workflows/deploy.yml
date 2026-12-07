@@ -1,11 +1,11 @@
 name: Deploy
 
-# Deploys develop to Railway (project squad-safira-distrilux). The Railway GitHub
+# Deploys main to Railway (project squad-safira-distrilux). The Railway GitHub
 # app is not installed in the organization, so pushes never reach Railway on
 # their own: this job uploads the pushed commit with the Railway CLI instead.
 on:
   push:
-    branches: [develop]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
