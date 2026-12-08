@@ -8,17 +8,17 @@
 
 ## 2. Red (developer writes the tests first)
 
-- [ ] 2.1 Add the AsyncStorage mock to `test/setup.ts` and the fixture `test/fixtures/churn-risk.ts` (C9001 high and C9005 medium, as the backend seed).
-- [ ] 2.2 Write `churn-risk` tests: service URL, the list with band, client, salesperson, last purchase, reason and "Contato atrasado", the salesperson without a portal user, no last purchase, "Calculado em", older than 7 days, never calculated, empty, loading, server error and retry, offline with nothing kept, 403, pull to refresh, refresh failure, offline with a kept list, accessibility.
-- [ ] 2.3 Update `weekly-summary` tests: "Toque para ver o motivo de cada um" and the tap opening the risk tab, "O risco ainda não foi calculado.", offline with kept numbers, refresh offline.
-- [ ] 2.4 Write the tests of the shared offline hook and of the kept-numbers storage (only the numbers are written, erased at once).
-- [ ] 2.5 Write `auth` tests: sign-out erases the kept numbers, a 401 erases them, another account sees none, startup offline with and without kept numbers.
-- [ ] 2.6 Write the tab bar test (both tabs after sign-in, touching "Risco").
-- [ ] 2.7 Run the new tests and confirm they fail on the assertions.
+- [x] 2.1 Install `@react-native-async-storage/async-storage` with `pnpm exec expo install` (2.2.0, the SDK 58 version) and the two persister packages at `5.107.1`, pinned exactly, so the tests can mock the native module. Add the AsyncStorage mock to `test/setup.ts` and the fixture `test/fixtures/churn-risk.ts` (C9001 high and C9005 medium, as the backend seed).
+- [x] 2.2 Write `churn-risk` tests: service URL, the list with band, client, salesperson, last purchase, reason and "Contato atrasado", the salesperson without a portal user, no last purchase, "Calculado em", older than 7 days, never calculated, empty, loading, server error and retry, offline with nothing kept, 403, pull to refresh, refresh failure, offline with a kept list, accessibility.
+- [x] 2.3 Update `weekly-summary` tests: "Toque para ver o motivo de cada um" and the tap opening the risk tab, "O risco ainda não foi calculado.", offline with kept numbers, refresh offline.
+- [x] 2.4 Write the tests of the shared offline hook and of the kept-numbers storage (only the numbers are written, erased at once).
+- [x] 2.5 Write `auth` tests: sign-out erases the kept numbers, a 401 erases them, another account sees none, startup offline with and without kept numbers.
+- [x] 2.6 Write the tab bar test (both tabs after sign-in, touching "Risco").
+- [x] 2.7 Run the new tests and confirm they fail on the assertions. 2026-12-08: 35 failed, 135 passed. The new screens and the storage are empty stubs, so the screens fail on "Unable to find an element", the persistence on `Received has value: null`, the service and `clearKeptNumbers` on "Not implemented yet."; `tsc` fails only on the new `onOpenRisk` prop.
 
 ## 3. Green
 
-- [ ] 3.1 Install `@react-native-async-storage/async-storage` with `pnpm exec expo install` and the two persister packages at `5.107.1`, pinned exactly.
+- [ ] 3.1 Moved to 2.1.
 - [ ] 3.2 Implement the kept-numbers storage and the shared offline hook in `src/shared/`, and mount the persister in `AppProviders` (`networkMode: "always"`).
 - [ ] 3.3 Implement the `churn-risk` feature and the route `risco.tsx`, the tabs in `(app)/_layout.tsx`, and `onOpenRisk` in the weekly summary.
 - [ ] 3.4 Implement erasing on session end and the offline startup in `auth`.

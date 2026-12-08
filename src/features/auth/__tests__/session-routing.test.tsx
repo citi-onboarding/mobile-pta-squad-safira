@@ -3,20 +3,29 @@
  * session ends. The real route files are mounted with expo-router's test
  * renderer; only `fetch` is faked.
  */
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { churnRiskResponse } from "@test/fixtures/churn-risk";
 import {
   MANAGER,
   SALESPERSON,
   weeklySummaryResponse,
 } from "@test/fixtures/weekly-summary";
 import { jsonResponse, mockFetch } from "@test/mocks/http";
-import { callsTo, mockRoutes, networkFailure } from "@test/mocks/http-routes";
+import {
+  callsTo,
+  mockRoutes,
+  networkFailure,
+  pending,
+} from "@test/mocks/http-routes";
 import { screen, userEvent, waitFor } from "@test/render";
 import { renderRouter } from "expo-router/testing-library";
 
 import AppLayout from "@/app/(app)/_layout";
 import WeeklySummaryRoute from "@/app/(app)/index";
+import RiskRoute from "@/app/(app)/risco";
 import SignInRoute from "@/app/(auth)/entrar";
 import RootLayout from "@/app/_layout";
+import { KEPT_NUMBERS_STORAGE_KEY } from "@/shared/storage";
 
 // NativeWind's stylesheet is consumed by Metro, not by Jest.
 jest.mock("@/styles/global.css", () => ({}));
@@ -31,6 +40,23 @@ const fetchMock = mockFetch();
 
 const SIGN_IN_TEXT = "Entre com o mesmo e-mail e senha do portal.";
 const OFFLINE_TEXT = "Erro ao conectar. Confira a conexão e tente novamente.";
+const SALES = /R\$\s1\.125,00/;
+
+const OTHER_MANAGER = {
+  id: "7d3b2c1a-0000-4000-8000-000000000009",
+  nome: "Marina Souza",
+  papel: "GERENTE",
+} as const;
+
+function keptNumbers() {
+  return AsyncStorage.getItem(KEPT_NUMBERS_STORAGE_KEY);
+}
+
+async function waitUntilKept() {
+  await waitFor(() => expect(keptNumbers()).resolves.toContain("112500"), {
+    timeout: 3000,
+  });
+}
 
 function startApp() {
   return renderRouter(
@@ -39,6 +65,7 @@ function startApp() {
       "(auth)/entrar": SignInRoute,
       "(app)/_layout": AppLayout,
       "(app)/index": WeeklySummaryRoute,
+      "(app)/risco": RiskRoute,
     },
     { initialUrl: "/" },
   );
@@ -161,5 +188,134 @@ describe("session routing", () => {
     await waitFor(() =>
       expect(screen.getByText(SIGN_IN_TEXT)).toBeOnTheScreen(),
     );
+  });
+
+  describe("tabs", () => {
+    it("shows the tabs Início and Risco and opens the clients at risk", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /clientes-em-risco": [jsonResponse(churnRiskResponse())],
+      });
+      await startApp();
+      await screen.findByText("Esta semana");
+
+      expect(screen.getByText("Início")).toBeOnTheScreen();
+      await userEvent.press(screen.getByText("Risco"));
+
+      expect(
+        await screen.findByText("Construtora Exemplo Ltda"),
+      ).toBeOnTheScreen();
+      expect(callsTo(fetchMock, "GET /clientes-em-risco")).toHaveLength(1);
+    });
+
+    it("opens the risk tab from the clients at risk of the week", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /clientes-em-risco": [jsonResponse(churnRiskResponse())],
+      });
+      await startApp();
+
+      await userEvent.press(
+        await screen.findByRole("button", { name: /^Clientes em risco/ }),
+      );
+
+      expect(
+        await screen.findByText("Construtora Exemplo Ltda"),
+      ).toBeOnTheScreen();
+    });
+  });
+
+  describe("numbers kept on the phone", () => {
+    it("opens the kept numbers when started again without connection", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+      });
+      const first = await startApp();
+      await screen.findByText(SALES);
+      await waitUntilKept();
+      first.unmount();
+
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [networkFailure()],
+        "GET /painel/semana": [networkFailure()],
+      });
+      await startApp();
+
+      expect(
+        await screen.findByText(
+          /^Sem conexão\. Mostrando os números de \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\.$/,
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByText(SALES)).toBeOnTheScreen();
+      expect(screen.queryByText("Olá, Fernanda")).toBeNull();
+      expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
+    });
+
+    it("erases the kept numbers when the sales manager signs out", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+      });
+      await startApp();
+      await waitUntilKept();
+
+      await userEvent.press(screen.getByRole("button", { name: "Sair" }));
+
+      expect(await screen.findByText(SIGN_IN_TEXT)).toBeOnTheScreen();
+      await waitFor(() => expect(keptNumbers()).resolves.toBeNull());
+    });
+
+    it("erases the kept numbers when the session expires", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /clientes-em-risco": [jsonResponse(null, { status: 401 })],
+      });
+      await startApp();
+      await waitUntilKept();
+
+      await userEvent.press(screen.getByText("Risco"));
+
+      expect(await screen.findByText(SIGN_IN_TEXT)).toBeOnTheScreen();
+      await waitFor(() => expect(keptNumbers()).resolves.toBeNull());
+    });
+
+    it("shows another account none of the previous numbers", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+      });
+      const first = await startApp();
+      await waitUntilKept();
+      await userEvent.press(screen.getByRole("button", { name: "Sair" }));
+      await screen.findByText(SIGN_IN_TEXT);
+      first.unmount();
+
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [
+          jsonResponse(null, { status: 401 }),
+          jsonResponse(OTHER_MANAGER),
+        ],
+        "POST /auth/login": [jsonResponse(OTHER_MANAGER)],
+        "GET /painel/semana": [pending()],
+      });
+      await startApp();
+      await screen.findByText(SIGN_IN_TEXT);
+      const user = userEvent.setup();
+      await user.type(screen.getByLabelText("E-mail"), "marina@distrilux.test");
+      await user.type(screen.getByLabelText("Senha"), "segredo");
+      await user.press(screen.getByRole("button", { name: "Entrar" }));
+
+      expect(await screen.findByText("Olá, Marina")).toBeOnTheScreen();
+      expect(
+        screen.getByLabelText("Buscando no servidor do portal…"),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(SALES)).toBeNull();
+    });
   });
 });
