@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ManagerHeader } from "@/features/auth";
-import { colors } from "@/styles/tokens";
+import { colors, fontFamily, fontSize } from "@/styles/tokens";
 
 // The routes of a signed-in sales manager, under the greeting and "Sair", with
 // the tabs "Início" and "Risco". The root layout only opens this group for a
@@ -21,7 +21,10 @@ export default function AppLayout() {
           tabBarInactiveTintColor: colors.ink.muted,
           tabBarIcon: () => null,
           tabBarIconStyle: { display: "none" },
-          tabBarLabelStyle: { fontFamily: "Inter_600SemiBold", fontSize: 15 },
+          tabBarLabelStyle: {
+            fontFamily: fontFamily["sans-semibold"][0],
+            fontSize: parseInt(String(fontSize.body[0]), 10),
+          },
           tabBarStyle: {
             backgroundColor: colors.surface,
             borderTopColor: colors.border,

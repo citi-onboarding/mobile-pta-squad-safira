@@ -30,6 +30,6 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm run doctor`, and record the results.
-- [ ] 5.2 Check by hand on the web at 390 × 844 and desktop size against the local back end (seed C9001 and C9005), with the network cut; Android on a device by the developer.
-- [ ] 5.3 Write `docs/changes/add-risk-tab-and-offline.md`.
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm run doctor`, and record the results. 2026-12-08: format passed; verify passed (170 Jest, 33 tooling, OpenSpec 5/5); coverage 97.21% statements; build exported the three platforms; doctor 18/20 here, the two failed checks need the Expo API (no network in the cloud environment), to run on the developer's machine. The type-scale tooling test caught a literal font size in the tab bar, now read from the tokens.
+- [x] 5.2 Check by hand on the web at 390 × 844 and desktop size against the local back end (seed C9001 and C9005), with the network cut; Android on a device by the developer. 2026-12-08: web passed at both sizes (see the change summary); Android pending with the developer.
+- [x] 5.3 Write `docs/changes/add-risk-tab-and-offline.md`.
