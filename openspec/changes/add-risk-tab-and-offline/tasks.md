@@ -38,5 +38,5 @@
 
 - [x] 6.1 SDD: the specs cover a failed refresh never kept as a failure, erasing the kept numbers when the startup finds no session or another role, and the greeting once the connection is back after an offline start.
 - [x] 6.2 Red: `app-providers.test.tsx` (a failed refresh is restored as an error), `session-routing.test.tsx` (kept numbers written before the start with `test/fixtures/kept-numbers.ts`, so no test mounts the app twice; another role leaves the numbers; no greeting after the connection is back). 3 failed, 47 passed in those suites, on the assertions.
-- [ ] 6.3 Green.
+- [x] 6.3 Green: the persister keeps every query as the last numbers received (`success`, no error); the session query erases kept numbers when the startup finds another role; the first server answer after an offline start asks for the session again. The provider test checks the stored state in one mount and runs before the restart test, since a second mount breaks the next test. 174 Jest tests pass.
 - [ ] 6.4 Gates, bundle, and pull request description again.

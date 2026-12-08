@@ -58,10 +58,14 @@ async function fetchSession(): Promise<SessionState> {
  * phone too (ADR 0002).
  */
 function endSession(queryClient: QueryClient, state: SessionState) {
+  forgetServerData(queryClient);
+  queryClient.setQueryData(SESSION_QUERY_KEY, state);
+}
+
+function forgetServerData(queryClient: QueryClient) {
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
   });
-  queryClient.setQueryData(SESSION_QUERY_KEY, state);
   void clearKeptNumbers();
 }
 
@@ -82,8 +86,10 @@ export function isOfflineWithKeptNumbers(
 }
 
 /**
- * Asks the portal server, once, whether a session exists. While it is mounted,
- * a 401 to any request ends the session, so the route guard opens the sign-in.
+ * Asks the portal server, once, whether a session exists. No sales manager
+ * means no kept numbers. While it is mounted, a 401 to any request ends the
+ * session, so the route guard opens the sign-in. After an offline start, the
+ * first request that reaches the server asks for the session again.
  */
 export function useSession() {
   const queryClient = useQueryClient();
@@ -93,9 +99,30 @@ export function useSession() {
     [queryClient],
   );
 
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        const answeredByServer =
+          event.type === "updated" &&
+          event.action.type === "success" &&
+          event.query.queryKey[0] !== SESSION_QUERY_KEY[0];
+        const sessionUnknown =
+          queryClient.getQueryState(SESSION_QUERY_KEY)?.status === "error";
+
+        if (answeredByServer && sessionUnknown) {
+          void queryClient.refetchQueries({ queryKey: SESSION_QUERY_KEY });
+        }
+      }),
+    [queryClient],
+  );
+
   return useQuery({
     queryKey: SESSION_QUERY_KEY,
-    queryFn: fetchSession,
+    queryFn: async () => {
+      const state = await fetchSession();
+      if (!isManager(state.user)) forgetServerData(queryClient);
+      return state;
+    },
     staleTime: Infinity,
   });
 }

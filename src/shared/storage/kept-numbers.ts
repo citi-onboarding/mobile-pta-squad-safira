@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { Query, QueryClient } from "@tanstack/react-query";
+import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
 /**
  * The last numbers of the portal server kept on the phone for use without a
@@ -13,11 +14,35 @@ export const KEPT_NUMBERS_VERSION = "1";
 
 const KEPT_QUERY_ROOTS = new Set(["weekly-summary", "churn-risk"]);
 
+/**
+ * A failed refresh keeps its data but carries the failure. The phone keeps
+ * only the last numbers received, so a reopened app shows no old failure.
+ */
+function asLastNumbersReceived(client: PersistedClient): string {
+  return JSON.stringify({
+    ...client,
+    clientState: {
+      ...client.clientState,
+      queries: client.clientState.queries.map((query) => ({
+        ...query,
+        state: {
+          ...query.state,
+          status: "success",
+          error: null,
+          fetchFailureCount: 0,
+          fetchFailureReason: null,
+        },
+      })),
+    },
+  });
+}
+
 /** One per app mount, so its write throttle never outlives the query client. */
 export function createKeptNumbersPersister() {
   return createAsyncStoragePersister({
     storage: AsyncStorage,
     key: KEPT_NUMBERS_STORAGE_KEY,
+    serialize: asLastNumbersReceived,
   });
 }
 
