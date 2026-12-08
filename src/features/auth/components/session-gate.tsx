@@ -1,10 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
 import { Button } from "@/shared/components";
 import { colors } from "@/styles/tokens";
-
-import { useQueryClient } from "@tanstack/react-query";
 
 import { isOfflineWithKeptNumbers, useSession } from "../hooks/use-session";
 import { CONNECTION_FAILURE_MESSAGE } from "../messages";

@@ -26,7 +26,7 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Improve structure and names with no change in behavior; rerun the tests.
+- [x] 4.1 Improve structure and names with no change in behavior; rerun the tests. 2026-12-08: the loading, problem, and kept-data alert blocks both screens repeated moved to `src/shared/components/server-data-states.tsx`; import order in `session-gate.tsx`. 170 passed.
 
 ## 5. Consolidation
 

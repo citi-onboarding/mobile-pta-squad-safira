@@ -1,5 +1,4 @@
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -8,7 +7,14 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Card, ErrorBanner } from "@/shared/components";
+import {
+  ACCESS_DENIED_MESSAGE,
+  Card,
+  KeptDataAlerts,
+  LoadingState,
+  OFFLINE_MESSAGE,
+  ProblemState,
+} from "@/shared/components";
 import {
   firstName,
   formatDateTime,
@@ -26,8 +32,8 @@ import type { SalespersonSales, WeeklySummary } from "../types";
 import { SalesGauge } from "./sales-gauge";
 
 const PROBLEM_MESSAGES: Record<KeptQueryProblem, string> = {
-  offline: "Erro ao conectar. Confira a conexão e tente novamente.",
-  "access-denied": "Acesso só para a gerência.",
+  offline: OFFLINE_MESSAGE,
+  "access-denied": ACCESS_DENIED_MESSAGE,
   error: "Não foi possível carregar os números da semana.",
 };
 
@@ -79,45 +85,21 @@ export function WeeklySummaryScreen({
         ) : null}
       </View>
 
-      {week.isLoading ? (
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Buscando no servidor do portal…"
-          className="items-center gap-3 py-12"
-        >
-          <ActivityIndicator color={colors.brand.DEFAULT} />
-          <Text className="font-sans text-body text-ink-muted">
-            Buscando no servidor do portal…
-          </Text>
-        </View>
-      ) : null}
+      {week.isLoading ? <LoadingState /> : null}
 
       {week.problem ? (
-        <View className="items-center gap-6 py-12">
-          <Text className="text-center font-sans text-body text-ink">
-            {PROBLEM_MESSAGES[week.problem]}
-          </Text>
-          {week.problem === "access-denied" ? null : (
-            <Button
-              label="Tentar de novo"
-              variant="secondary"
-              onPress={week.retry}
-              loading={week.isRetrying}
-            />
-          )}
-        </View>
-      ) : null}
-
-      {week.offline ? (
-        <ErrorBanner
-          message={`Sem conexão. Mostrando os números de ${formatDateTime(week.fetchedAt)}.`}
+        <ProblemState
+          message={PROBLEM_MESSAGES[week.problem]}
+          onRetry={week.problem === "access-denied" ? undefined : week.retry}
+          retrying={week.isRetrying}
         />
       ) : null}
 
-      {week.refreshFailed ? (
-        <ErrorBanner message="Não foi possível atualizar os números." />
-      ) : null}
+      <KeptDataAlerts
+        offline={week.offline}
+        refreshFailed={week.refreshFailed}
+        fetchedAt={week.fetchedAt}
+      />
 
       {week.summary ? (
         <WeekNumbers summary={week.summary} onOpenRisk={onOpenRisk} />

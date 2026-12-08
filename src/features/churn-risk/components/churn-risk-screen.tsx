@@ -1,18 +1,17 @@
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  ACCESS_DENIED_MESSAGE,
+  KeptDataAlerts,
+  LoadingState,
+  OFFLINE_MESSAGE,
+  ProblemState,
+} from "@/shared/components";
 import type { KeptQueryProblem } from "@/shared/hooks";
-import { Button, ErrorBanner } from "@/shared/components";
 import {
   firstName,
   formatCalendarDate,
-  formatDateTime,
   formatDay,
   formatTime,
 } from "@/shared/utils";
@@ -22,8 +21,8 @@ import { useChurnRisk } from "../hooks/use-churn-risk";
 import type { ChurnRiskItem, ChurnRiskList } from "../types";
 
 const PROBLEM_MESSAGES: Record<KeptQueryProblem, string> = {
-  offline: "Erro ao conectar. Confira a conexão e tente novamente.",
-  "access-denied": "Acesso só para a gerência.",
+  offline: OFFLINE_MESSAGE,
+  "access-denied": ACCESS_DENIED_MESSAGE,
   error: "Não foi possível carregar os clientes em risco.",
 };
 
@@ -75,45 +74,21 @@ export function ChurnRiskScreen() {
         ) : null}
       </View>
 
-      {risk.isLoading ? (
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Buscando no servidor do portal…"
-          className="items-center gap-3 py-12"
-        >
-          <ActivityIndicator color={colors.brand.DEFAULT} />
-          <Text className="font-sans text-body text-ink-muted">
-            Buscando no servidor do portal…
-          </Text>
-        </View>
-      ) : null}
+      {risk.isLoading ? <LoadingState /> : null}
 
       {risk.problem ? (
-        <View className="items-center gap-6 py-12">
-          <Text className="text-center font-sans text-body text-ink">
-            {PROBLEM_MESSAGES[risk.problem]}
-          </Text>
-          {risk.problem === "access-denied" ? null : (
-            <Button
-              label="Tentar de novo"
-              variant="secondary"
-              onPress={risk.retry}
-              loading={risk.isRetrying}
-            />
-          )}
-        </View>
-      ) : null}
-
-      {risk.offline ? (
-        <ErrorBanner
-          message={`Sem conexão. Mostrando os números de ${formatDateTime(risk.fetchedAt)}.`}
+        <ProblemState
+          message={PROBLEM_MESSAGES[risk.problem]}
+          onRetry={risk.problem === "access-denied" ? undefined : risk.retry}
+          retrying={risk.isRetrying}
         />
       ) : null}
 
-      {risk.refreshFailed ? (
-        <ErrorBanner message="Não foi possível atualizar os números." />
-      ) : null}
+      <KeptDataAlerts
+        offline={risk.offline}
+        refreshFailed={risk.refreshFailed}
+        fetchedAt={risk.fetchedAt}
+      />
 
       {risk.list ? <RiskList list={risk.list} /> : null}
     </ScrollView>
