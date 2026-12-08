@@ -21,7 +21,8 @@ The app keeps, in AsyncStorage, only the last answer of `GET /painel/semana` and
 Rules that later changes must preserve:
 
 - Only the queries listed in the persister's filter are written. The session query, the user's name and role, the cookie, and the password are never written.
-- The kept numbers are erased at once on sign-out and on any 401 from the server, before the sign-in opens.
+- The kept numbers are erased at once on sign-out, on any 401 from the server, and when the startup finds no session or another role, before the sign-in opens.
+- Only the last numbers received are kept: a failed refresh is written as its data, never as a failure.
 - The numbers have no validity of their own: they stay until the session ends, because the PRD asks for "the last stored data" and sets no limit. Every screen that shows kept numbers shows the time they were fetched.
 - With no connection on startup, the app opens the kept numbers only when some are kept; their existence means the last person was a sales manager whose session did not end.
 - A change to the shape of a kept answer changes the persister's `buster`, which drops the old cache.
@@ -38,7 +39,8 @@ Rules that later changes must preserve:
 
 - A lost phone shows the last numbers until the next request reaches the server and gets a 401, or until someone signs out. AsyncStorage is not encrypted.
 - A new native dependency (`@react-native-async-storage/async-storage`): standalone builds need a new native build. It runs in Expo Go for SDK 58.
-- Opening offline shows no greeting, because the name is not kept.
+- Opening offline shows no greeting, because the name is not kept; it comes back once a request reaches the server.
+- A write already in flight when the session ends can land after the erase. The next throttled write, about one second later, replaces it with no numbers, so the window is about one second.
 
 ## Alternatives considered
 
