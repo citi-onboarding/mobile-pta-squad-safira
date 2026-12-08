@@ -33,3 +33,10 @@
 - [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm run doctor`, and record the results. 2026-12-08: format passed; verify passed (170 Jest, 33 tooling, OpenSpec 5/5); coverage 97.21% statements; build exported the three platforms; doctor 18/20 here, the two failed checks need the Expo API (no network in the cloud environment), to run on the developer's machine. The type-scale tooling test caught a literal font size in the tab bar, now read from the tokens.
 - [x] 5.2 Check by hand on the web at 390 × 844 and desktop size against the local back end (seed C9001 and C9005), with the network cut; Android on a device by the developer. 2026-12-08: web passed at both sizes (see the change summary); Android pending with the developer.
 - [x] 5.3 Write `docs/changes/add-risk-tab-and-offline.md`.
+
+## 6. Review fixes (2026-12-08)
+
+- [x] 6.1 SDD: the specs cover a failed refresh never kept as a failure, erasing the kept numbers when the startup finds no session or another role, and the greeting once the connection is back after an offline start.
+- [x] 6.2 Red: `app-providers.test.tsx` (a failed refresh is restored as an error), `session-routing.test.tsx` (kept numbers written before the start with `test/fixtures/kept-numbers.ts`, so no test mounts the app twice; another role leaves the numbers; no greeting after the connection is back). 3 failed, 47 passed in those suites, on the assertions.
+- [ ] 6.3 Green.
+- [ ] 6.4 Gates, bundle, and pull request description again.

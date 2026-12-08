@@ -106,12 +106,17 @@ Until the first answer arrives, the tab SHALL show "Buscando no servidor do port
 
 ### Requirement: Last clients at risk without connection
 
-The app SHALL keep on the phone the last list of clients at risk received from the server, with the time it was fetched, including after the app is closed. When a request never reaches the server and a list is kept, the tab SHALL show "Sem conexão. Mostrando os números de {DD/MM/YYYY HH:mm}." as an alert, with the fetch time in America/Recife, and the kept list.
+The app SHALL keep on the phone the last list of clients at risk received from the server, with the time it was fetched, including after the app is closed. A request that fails SHALL NOT replace the kept copy with a failure: after the app is closed and opened again, the kept numbers SHALL show as the last numbers received, with no failure message until a new request fails. When a request never reaches the server and a list is kept, the tab SHALL show "Sem conexão. Mostrando os números de {DD/MM/YYYY HH:mm}." as an alert, with the fetch time in America/Recife, and the kept list.
 
 #### Scenario: Reopened without connection
 
 - **WHEN** the list was fetched at `2026-12-08T12:30:00.000Z`, the app is closed, and it is opened again with no connection
 - **THEN** the tab shows "Sem conexão. Mostrando os números de 08/12/2026 09:30." and the kept clients
+
+#### Scenario: Reopened after a failed refresh
+
+- **WHEN** a refresh failed while numbers were on screen, and the app is closed and opened again while the server has not answered yet
+- **THEN** the app shows the kept numbers and neither "Não foi possível atualizar os números." nor the offline message
 
 #### Scenario: Refresh without connection
 

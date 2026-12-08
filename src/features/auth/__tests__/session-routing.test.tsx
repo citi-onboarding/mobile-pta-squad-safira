@@ -5,6 +5,7 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { churnRiskResponse } from "@test/fixtures/churn-risk";
+import { keepOnPhone } from "@test/fixtures/kept-numbers";
 import {
   MANAGER,
   SALESPERSON,
@@ -288,31 +289,85 @@ describe("session routing", () => {
       expect((await keptNumbers()) ?? "").not.toContain("112500");
     });
 
-    // Last on purpose: after a second mount in one test, expo-router's test
-    // renderer does not render the next test's app.
-    it("opens the kept numbers when started again without connection", async () => {
-      mockRoutes(fetchMock, {
-        "GET /auth/me": [jsonResponse(MANAGER)],
-        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
-      });
-      const first = await startApp();
-      await waitUntilKept();
-      first.unmount();
+    describe("started again", () => {
+      const FETCHED_AT = Date.parse("2026-12-08T12:30:00.000Z");
+      const OFFLINE_BANNER =
+        "Sem conexão. Mostrando os números de 08/12/2026 09:30.";
 
-      mockRoutes(fetchMock, {
-        "GET /auth/me": [networkFailure()],
-        "GET /painel/semana": [networkFailure()],
+      beforeEach(async () => {
+        await keepOnPhone(
+          [[["weekly-summary"], weeklySummaryResponse()]],
+          FETCHED_AT,
+        );
       });
-      await startApp();
 
-      expect(
-        await screen.findByText(
-          /^Sem conexão\. Mostrando os números de \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\.$/,
-        ),
-      ).toBeOnTheScreen();
-      expect(screen.getByText(SALES)).toBeOnTheScreen();
-      expect(screen.queryByText("Olá, Fernanda")).toBeNull();
-      expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
+      it("opens the kept numbers without connection, with no greeting", async () => {
+        mockRoutes(fetchMock, {
+          "GET /auth/me": [networkFailure()],
+          "GET /painel/semana": [networkFailure()],
+        });
+
+        await startApp();
+
+        expect(await screen.findByText(OFFLINE_BANNER)).toBeOnTheScreen();
+        expect(screen.getByText(SALES)).toBeOnTheScreen();
+        expect(screen.queryByText(/^Olá/)).toBeNull();
+        expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
+        expect(
+          screen.queryByText("Não foi possível atualizar os números."),
+        ).toBeNull();
+      });
+
+      it("greets the sales manager once a request reaches the server again", async () => {
+        mockRoutes(fetchMock, {
+          "GET /auth/me": [networkFailure(), jsonResponse(MANAGER)],
+          "GET /painel/semana": [
+            networkFailure(),
+            jsonResponse(weeklySummaryResponse()),
+          ],
+        });
+        await startApp();
+        await screen.findByText(OFFLINE_BANNER);
+
+        const { refreshControl } = screen.getByTestId(
+          "weekly-summary-scroll",
+        ).props;
+        await act(async () => {
+          refreshControl.props.onRefresh();
+        });
+
+        expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
+        expect(screen.queryByText(OFFLINE_BANNER)).toBeNull();
+      });
+
+      it("erases the kept numbers when the server finds no session", async () => {
+        mockRoutes(fetchMock, {
+          "GET /auth/me": [jsonResponse(null, { status: 401 })],
+        });
+
+        await startApp();
+
+        expect(await screen.findByText(SIGN_IN_TEXT)).toBeOnTheScreen();
+        await waitFor(async () =>
+          expect((await keptNumbers()) ?? "").not.toContain("112500"),
+        );
+      });
+
+      it("erases the kept numbers when the session belongs to another role", async () => {
+        mockRoutes(fetchMock, {
+          "GET /auth/me": [jsonResponse(SALESPERSON)],
+          "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+        });
+
+        await startApp();
+
+        expect(
+          await screen.findByText("Acesso só para a gerência."),
+        ).toBeOnTheScreen();
+        await waitFor(async () =>
+          expect((await keptNumbers()) ?? "").not.toContain("112500"),
+        );
+      });
     });
   });
 });
