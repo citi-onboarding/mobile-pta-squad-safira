@@ -50,3 +50,17 @@ export function formatWeekDay(date: string): string {
 
   return `${match[3]}/${match[2]}`;
 }
+
+/**
+ * A calendar date from the API (YYYY-MM-DD, such as a last purchase) as
+ * DD/MM/YYYY, read from the text so no time zone can move it.
+ */
+export function formatCalendarDate(date: string): string {
+  const match = CALENDAR_DATE.exec(date);
+
+  if (!match) {
+    throw new TypeError("Calendar dates must use YYYY-MM-DD.");
+  }
+
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}

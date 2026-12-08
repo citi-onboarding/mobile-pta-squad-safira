@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   Text,
@@ -18,14 +19,13 @@ import {
 } from "@/shared/utils";
 import { colors } from "@/styles/tokens";
 
-import {
-  useWeeklySummary,
-  type WeeklySummaryProblem,
-} from "../hooks/use-weekly-summary";
+import type { KeptQueryProblem } from "@/shared/hooks";
+
+import { useWeeklySummary } from "../hooks/use-weekly-summary";
 import type { SalespersonSales, WeeklySummary } from "../types";
 import { SalesGauge } from "./sales-gauge";
 
-const PROBLEM_MESSAGES: Record<WeeklySummaryProblem, string> = {
+const PROBLEM_MESSAGES: Record<KeptQueryProblem, string> = {
   offline: "Erro ao conectar. Confira a conexão e tente novamente.",
   "access-denied": "Acesso só para a gerência.",
   error: "Não foi possível carregar os números da semana.",
@@ -38,7 +38,11 @@ const TABULAR = { fontVariant: ["tabular-nums" as const] };
  * "Esta semana": the sales manager's numbers of the current week, read from
  * the portal server (US-016, RN-14, RN-17, RN-20). Pull down to fetch again.
  */
-export function WeeklySummaryScreen() {
+export function WeeklySummaryScreen({
+  onOpenRisk,
+}: {
+  onOpenRisk: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const week = useWeeklySummary();
   const fetchedAt = formatTime(week.fetchedAt);
@@ -105,16 +109,30 @@ export function WeeklySummaryScreen() {
         </View>
       ) : null}
 
+      {week.offline ? (
+        <ErrorBanner
+          message={`Sem conexão. Mostrando os números de ${formatDateTime(week.fetchedAt)}.`}
+        />
+      ) : null}
+
       {week.refreshFailed ? (
         <ErrorBanner message="Não foi possível atualizar os números." />
       ) : null}
 
-      {week.summary ? <WeekNumbers summary={week.summary} /> : null}
+      {week.summary ? (
+        <WeekNumbers summary={week.summary} onOpenRisk={onOpenRisk} />
+      ) : null}
     </ScrollView>
   );
 }
 
-function WeekNumbers({ summary }: { summary: WeeklySummary }) {
+function WeekNumbers({
+  summary,
+  onOpenRisk,
+}: {
+  summary: WeeklySummary;
+  onOpenRisk: () => void;
+}) {
   const { semana, clientesEmAtraso, clientesEmRisco, ultimaSincronizacao } =
     summary;
 
@@ -142,25 +160,34 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
         </Text>
       </Card>
 
-      <Card title="Clientes em risco">
-        {clientesEmRisco.calculadoEm ? (
-          <>
-            <Text
-              style={TABULAR}
-              className="font-sans-bold text-title-2 text-ink"
-            >
-              {`${clientesEmRisco.alto} alto · ${clientesEmRisco.medio} médio`}
-            </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={riskLabel(clientesEmRisco)}
+        onPress={onOpenRisk}
+      >
+        <Card title="Clientes em risco">
+          {clientesEmRisco.calculadoEm ? (
+            <>
+              <Text
+                style={TABULAR}
+                className="font-sans-bold text-title-2 text-ink"
+              >
+                {`${clientesEmRisco.alto} alto · ${clientesEmRisco.medio} médio`}
+              </Text>
+              <Text className="font-sans text-body text-ink-muted">
+                {`Calculado em ${formatDay(Date.parse(clientesEmRisco.calculadoEm))}`}
+              </Text>
+            </>
+          ) : (
             <Text className="font-sans text-body text-ink-muted">
-              {`Calculado em ${formatDay(Date.parse(clientesEmRisco.calculadoEm))}`}
+              O risco ainda não foi calculado.
             </Text>
-          </>
-        ) : (
-          <Text className="font-sans text-body text-ink-muted">
-            Risco ainda não calculado
+          )}
+          <Text className="font-sans-semibold text-body text-brand">
+            Toque para ver o motivo de cada um
           </Text>
-        )}
-      </Card>
+        </Card>
+      </Pressable>
 
       <Card title="Por vendedor">
         <SalespersonBars entries={summary.porVendedor} />
@@ -173,6 +200,13 @@ function WeekNumbers({ summary }: { summary: WeeklySummary }) {
       </Text>
     </>
   );
+}
+
+function riskLabel(risk: WeeklySummary["clientesEmRisco"]): string {
+  const counts = risk.calculadoEm
+    ? `${risk.alto} alto, ${risk.medio} médio. Calculado em ${formatDay(Date.parse(risk.calculadoEm))}`
+    : "O risco ainda não foi calculado";
+  return `Clientes em risco. ${counts}. Toque para ver o motivo de cada um.`;
 }
 
 function formatPercent(value: number): string {

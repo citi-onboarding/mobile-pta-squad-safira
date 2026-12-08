@@ -19,10 +19,10 @@
 ## 3. Green
 
 - [ ] 3.1 Moved to 2.1.
-- [ ] 3.2 Implement the kept-numbers storage and the shared offline hook in `src/shared/`, and mount the persister in `AppProviders` (`networkMode: "always"`).
-- [ ] 3.3 Implement the `churn-risk` feature and the route `risco.tsx`, the tabs in `(app)/_layout.tsx`, and `onOpenRisk` in the weekly summary.
-- [ ] 3.4 Implement erasing on session end and the offline startup in `auth`.
-- [ ] 3.5 Run the tests until they pass.
+- [x] 3.2 Implement the kept-numbers storage and the shared offline hook in `src/shared/`, and mount the persister in `AppProviders` (`networkMode: "always"`).
+- [x] 3.3 Implement the `churn-risk` feature and the route `risco.tsx`, the tabs in `(app)/_layout.tsx`, and `onOpenRisk` in the weekly summary.
+- [x] 3.4 Implement erasing on session end and the offline startup in `auth`.
+- [x] 3.5 Run the tests until they pass. 2026-12-08: 170 passed (19 suites). Three test fixes on the way, with no change in what they check: the provider test compares the fetch time it saw instead of freezing `Date.now` (a frozen clock stops the persister's one-second throttle); the session tests advance the fake timers of expo-router's test renderer past that throttle; the restart test runs last, because after a second mount in one test the renderer does not render the next test's app, and "another account" signs in on the same mount. The persister is created per app mount so its throttle never outlives a query client.
 
 ## 4. Refactor
 

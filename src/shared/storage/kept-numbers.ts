@@ -1,0 +1,38 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import type { Query, QueryClient } from "@tanstack/react-query";
+
+/**
+ * The last numbers of the portal server kept on the phone for use without a
+ * connection (ADR 0002). Only these queries are written; the session never is.
+ */
+export const KEPT_NUMBERS_STORAGE_KEY = "distrilux-kept-numbers";
+
+/** Change it when a kept answer changes shape, so the old copy is dropped. */
+export const KEPT_NUMBERS_VERSION = "1";
+
+const KEPT_QUERY_ROOTS = new Set(["weekly-summary", "churn-risk"]);
+
+/** One per app mount, so its write throttle never outlives the query client. */
+export function createKeptNumbersPersister() {
+  return createAsyncStoragePersister({
+    storage: AsyncStorage,
+    key: KEPT_NUMBERS_STORAGE_KEY,
+  });
+}
+
+/** A failed refresh keeps its data, so it is kept by data, not by status. */
+export function isKeptQuery(query: Pick<Query, "queryKey" | "state">): boolean {
+  return (
+    KEPT_QUERY_ROOTS.has(String(query.queryKey[0])) &&
+    query.state.data !== undefined
+  );
+}
+
+export function hasKeptNumbers(queryClient: QueryClient): boolean {
+  return queryClient.getQueryCache().getAll().some(isKeptQuery);
+}
+
+export async function clearKeptNumbers(): Promise<void> {
+  await AsyncStorage.removeItem(KEPT_NUMBERS_STORAGE_KEY);
+}

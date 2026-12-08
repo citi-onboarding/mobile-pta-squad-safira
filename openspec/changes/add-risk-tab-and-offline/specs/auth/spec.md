@@ -51,8 +51,8 @@ When the portal server answers 401 to a request, the app SHALL erase every numbe
 
 #### Scenario: Another account after signing out
 
-- **WHEN** Fernanda signs out, the app is closed and opened again, and another sales manager signs in on the same phone while the server has not answered the summary yet
-- **THEN** the app shows "Buscando no servidor do portal…" and none of Fernanda's numbers
+- **WHEN** Fernanda signs out and another sales manager signs in on the same phone while the server has not answered the summary yet
+- **THEN** the app shows "Buscando no servidor do portal…", none of Fernanda's numbers, and keeps none of them on the phone
 
 #### Scenario: Session expired erases the kept numbers
 

@@ -95,8 +95,6 @@ describe("AppProviders", () => {
   });
 
   describe("numbers kept on the phone", () => {
-    const FETCHED_AT = Date.parse("2026-12-08T12:30:00.000Z");
-
     function ServerData({ online }: { online: boolean }) {
       const week = useQuery({
         queryKey: ["weekly-summary"],
@@ -125,12 +123,7 @@ describe("AppProviders", () => {
       return AsyncStorage.getItem(KEPT_NUMBERS_STORAGE_KEY);
     }
 
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
     it("keeps the weekly numbers and never the session", async () => {
-      jest.spyOn(Date, "now").mockReturnValue(FETCHED_AT);
       await render(
         <AppProviders initialMetrics={TEST_METRICS}>
           <ServerData online />
@@ -149,12 +142,13 @@ describe("AppProviders", () => {
     });
 
     it("restores the kept numbers with their fetch time on the next start", async () => {
-      jest.spyOn(Date, "now").mockReturnValue(FETCHED_AT);
       const first = await render(
         <AppProviders initialMetrics={TEST_METRICS}>
           <ServerData online />
         </AppProviders>,
       );
+      const fetched = await screen.findByText(/^kept 112500 at \d+/);
+      const shown = String(fetched.props.children[0]);
       await waitFor(() => expect(keptItem()).resolves.toContain("112500"), {
         timeout: 3000,
       });
@@ -167,7 +161,7 @@ describe("AppProviders", () => {
       );
 
       expect(
-        await screen.findByText(new RegExp(`kept 112500 at ${FETCHED_AT}`)),
+        await screen.findByText(new RegExp(`^${shown}`)),
       ).toBeOnTheScreen();
     });
   });

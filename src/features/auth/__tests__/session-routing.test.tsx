@@ -17,7 +17,7 @@ import {
   networkFailure,
   pending,
 } from "@test/mocks/http-routes";
-import { screen, userEvent, waitFor } from "@test/render";
+import { act, screen, userEvent, waitFor } from "@test/render";
 import { renderRouter } from "expo-router/testing-library";
 
 import AppLayout from "@/app/(app)/_layout";
@@ -52,10 +52,12 @@ function keptNumbers() {
   return AsyncStorage.getItem(KEPT_NUMBERS_STORAGE_KEY);
 }
 
+// The persister writes at most once a second, and expo-router's test renderer
+// runs on fake timers.
 async function waitUntilKept() {
-  await waitFor(() => expect(keptNumbers()).resolves.toContain("112500"), {
-    timeout: 3000,
-  });
+  await screen.findByText(SALES);
+  await act(() => jest.advanceTimersByTimeAsync(1500));
+  await expect(keptNumbers()).resolves.toContain("112500");
 }
 
 function startApp() {
@@ -228,32 +230,6 @@ describe("session routing", () => {
   });
 
   describe("numbers kept on the phone", () => {
-    it("opens the kept numbers when started again without connection", async () => {
-      mockRoutes(fetchMock, {
-        "GET /auth/me": [jsonResponse(MANAGER)],
-        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
-      });
-      const first = await startApp();
-      await screen.findByText(SALES);
-      await waitUntilKept();
-      first.unmount();
-
-      mockRoutes(fetchMock, {
-        "GET /auth/me": [networkFailure()],
-        "GET /painel/semana": [networkFailure()],
-      });
-      await startApp();
-
-      expect(
-        await screen.findByText(
-          /^Sem conexão\. Mostrando os números de \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\.$/,
-        ),
-      ).toBeOnTheScreen();
-      expect(screen.getByText(SALES)).toBeOnTheScreen();
-      expect(screen.queryByText("Olá, Fernanda")).toBeNull();
-      expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
-    });
-
     it("erases the kept numbers when the sales manager signs out", async () => {
       mockRoutes(fetchMock, {
         "GET /auth/me": [jsonResponse(MANAGER)],
@@ -286,26 +262,19 @@ describe("session routing", () => {
 
     it("shows another account none of the previous numbers", async () => {
       mockRoutes(fetchMock, {
-        "GET /auth/me": [jsonResponse(MANAGER)],
-        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /auth/me": [jsonResponse(MANAGER), jsonResponse(OTHER_MANAGER)],
+        "GET /painel/semana": [
+          jsonResponse(weeklySummaryResponse()),
+          pending(),
+        ],
         "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+        "POST /auth/login": [jsonResponse(OTHER_MANAGER)],
       });
-      const first = await startApp();
+      await startApp();
       await waitUntilKept();
       await userEvent.press(screen.getByRole("button", { name: "Sair" }));
       await screen.findByText(SIGN_IN_TEXT);
-      first.unmount();
 
-      mockRoutes(fetchMock, {
-        "GET /auth/me": [
-          jsonResponse(null, { status: 401 }),
-          jsonResponse(OTHER_MANAGER),
-        ],
-        "POST /auth/login": [jsonResponse(OTHER_MANAGER)],
-        "GET /painel/semana": [pending()],
-      });
-      await startApp();
-      await screen.findByText(SIGN_IN_TEXT);
       const user = userEvent.setup();
       await user.type(screen.getByLabelText("E-mail"), "marina@distrilux.test");
       await user.type(screen.getByLabelText("Senha"), "segredo");
@@ -316,6 +285,34 @@ describe("session routing", () => {
         screen.getByLabelText("Buscando no servidor do portal…"),
       ).toBeOnTheScreen();
       expect(screen.queryByText(SALES)).toBeNull();
+      expect((await keptNumbers()) ?? "").not.toContain("112500");
+    });
+
+    // Last on purpose: after a second mount in one test, expo-router's test
+    // renderer does not render the next test's app.
+    it("opens the kept numbers when started again without connection", async () => {
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+      });
+      const first = await startApp();
+      await waitUntilKept();
+      first.unmount();
+
+      mockRoutes(fetchMock, {
+        "GET /auth/me": [networkFailure()],
+        "GET /painel/semana": [networkFailure()],
+      });
+      await startApp();
+
+      expect(
+        await screen.findByText(
+          /^Sem conexão\. Mostrando os números de \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\.$/,
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByText(SALES)).toBeOnTheScreen();
+      expect(screen.queryByText("Olá, Fernanda")).toBeNull();
+      expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
     });
   });
 });

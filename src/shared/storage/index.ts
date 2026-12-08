@@ -1,5 +1,8 @@
-export const KEPT_NUMBERS_STORAGE_KEY = "distrilux-kept-numbers";
-
-export async function clearKeptNumbers(): Promise<void> {
-  throw new Error("Not implemented yet.");
-}
+export {
+  KEPT_NUMBERS_STORAGE_KEY,
+  KEPT_NUMBERS_VERSION,
+  clearKeptNumbers,
+  createKeptNumbersPersister,
+  hasKeptNumbers,
+  isKeptQuery,
+} from "./kept-numbers";

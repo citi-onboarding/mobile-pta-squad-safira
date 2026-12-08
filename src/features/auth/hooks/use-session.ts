@@ -7,6 +7,7 @@ import {
 import { useEffect } from "react";
 
 import { HttpError, onUnauthorized } from "@/services/http";
+import { clearKeptNumbers, hasKeptNumbers } from "@/shared/storage";
 
 import {
   SIGN_IN_FAILURE_MESSAGE,
@@ -52,12 +53,32 @@ async function fetchSession(): Promise<SessionState> {
   return admit(await authService.getSession());
 }
 
-/** Forgets the session and every piece of server data read with it. */
+/**
+ * Forgets the session and every piece of server data read with it, on the
+ * phone too (ADR 0002).
+ */
 function endSession(queryClient: QueryClient, state: SessionState) {
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
   });
   queryClient.setQueryData(SESSION_QUERY_KEY, state);
+  void clearKeptNumbers();
+}
+
+/**
+ * With no connection on startup, kept numbers exist only if the last person
+ * was a sales manager whose session did not end, so the app opens them. The
+ * next request that reaches the server confirms the session or ends it.
+ */
+export function isOfflineWithKeptNumbers(
+  error: unknown,
+  queryClient: QueryClient,
+): boolean {
+  return (
+    error instanceof HttpError &&
+    error.isNetworkError &&
+    hasKeptNumbers(queryClient)
+  );
 }
 
 /**
@@ -107,7 +128,18 @@ export function useDismissAccessDenied(): () => void {
 }
 
 export function useIsManager(): boolean {
-  return isManager(useKnownSession().user);
+  const queryClient = useQueryClient();
+  const { data, error } = useQuery({
+    queryKey: SESSION_QUERY_KEY,
+    queryFn: fetchSession,
+    enabled: false,
+    staleTime: Infinity,
+  });
+
+  return (
+    isManager(data?.user ?? null) ||
+    isOfflineWithKeptNumbers(error, queryClient)
+  );
 }
 
 export function signInErrorMessage(error: unknown): string {
