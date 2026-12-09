@@ -1,12 +1,14 @@
 import { useFonts } from "@expo-google-fonts/inter";
-import { QueryClientContext } from "@tanstack/react-query";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { useContext } from "react";
 import { Text } from "react-native";
 
-import { TEST_METRICS, render, screen, waitFor } from "@test/render";
+import { TEST_METRICS, act, render, screen, waitFor } from "@test/render";
 
+import { KEPT_NUMBERS_STORAGE_KEY } from "@/shared/storage";
 import { colors } from "@/styles/tokens";
 
 import { AppProviders } from "../app-providers";
@@ -90,5 +92,112 @@ describe("AppProviders", () => {
     await waitFor(() =>
       expect(screen.getByText("query client")).toBeOnTheScreen(),
     );
+  });
+
+  describe("numbers kept on the phone", () => {
+    function ServerData({ online }: { online: boolean }) {
+      const week = useQuery({
+        queryKey: ["weekly-summary"],
+        queryFn: () =>
+          online
+            ? Promise.resolve({ vendasCentavos: 112500 })
+            : new Promise<never>(() => undefined),
+      });
+      const session = useQuery({
+        queryKey: ["auth", "session"],
+        queryFn: () =>
+          Promise.resolve({ user: { nome: "Fernanda Cavalcanti" } }),
+      });
+
+      return (
+        <Text>
+          {week.data
+            ? `kept ${week.data.vendasCentavos} at ${week.dataUpdatedAt}`
+            : "no numbers"}
+          {session.data ? " · session" : ""}
+        </Text>
+      );
+    }
+
+    async function keptItem() {
+      return AsyncStorage.getItem(KEPT_NUMBERS_STORAGE_KEY);
+    }
+
+    it("keeps the weekly numbers and never the session", async () => {
+      await render(
+        <AppProviders initialMetrics={TEST_METRICS}>
+          <ServerData online />
+        </AppProviders>,
+      );
+      await waitFor(() =>
+        expect(screen.getByText(/· session/)).toBeOnTheScreen(),
+      );
+
+      await waitFor(() => expect(keptItem()).resolves.toContain("112500"), {
+        timeout: 3000,
+      });
+      const kept = (await keptItem()) ?? "";
+      expect(kept).not.toContain("Fernanda");
+      expect(kept).not.toContain('"auth"');
+    });
+
+    it("keeps a failed refresh as the last good numbers, never as an error", async () => {
+      let answer: () => Promise<{ vendasCentavos: number }> = () =>
+        Promise.resolve({ vendasCentavos: 112500 });
+
+      function FlakyData() {
+        const week = useQuery({
+          queryKey: ["weekly-summary"],
+          queryFn: () => answer(),
+        });
+        return (
+          <Text onPress={() => week.refetch()}>
+            {`${week.status} ${week.data?.vendasCentavos ?? "none"}`}
+          </Text>
+        );
+      }
+
+      await render(
+        <AppProviders initialMetrics={TEST_METRICS}>
+          <FlakyData />
+        </AppProviders>,
+      );
+      await screen.findByText("success 112500");
+      answer = () => Promise.reject(new Error("Network request failed"));
+      await act(async () => {
+        screen.getByText("success 112500").props.onPress();
+      });
+      await screen.findByText("error 112500");
+      // Past the persister's one-second write throttle.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 1500)));
+      const kept = (await keptItem()) ?? "";
+      expect(kept).toContain("112500");
+      expect(kept).not.toContain('"status":"error"');
+      expect(kept).toContain('"status":"success"');
+    });
+
+    it("restores the kept numbers with their fetch time on the next start", async () => {
+      const first = await render(
+        <AppProviders initialMetrics={TEST_METRICS}>
+          <ServerData online />
+        </AppProviders>,
+      );
+      const fetched = await screen.findByText(/^kept 112500 at \d+/);
+      const shown = String(fetched.props.children[0]);
+      await waitFor(() => expect(keptItem()).resolves.toContain("112500"), {
+        timeout: 3000,
+      });
+      first.unmount();
+
+      await render(
+        <AppProviders initialMetrics={TEST_METRICS}>
+          <ServerData online={false} />
+        </AppProviders>,
+      );
+
+      expect(
+        await screen.findByText(new RegExp(`^${shown}`)),
+      ).toBeOnTheScreen();
+    });
   });
 });

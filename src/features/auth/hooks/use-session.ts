@@ -1,5 +1,6 @@
 import {
   type QueryClient,
+  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -7,6 +8,7 @@ import {
 import { useEffect } from "react";
 
 import { HttpError, onUnauthorized } from "@/services/http";
+import { clearKeptNumbers, hasKeptNumbers } from "@/shared/storage";
 
 import {
   SIGN_IN_FAILURE_MESSAGE,
@@ -52,40 +54,94 @@ async function fetchSession(): Promise<SessionState> {
   return admit(await authService.getSession());
 }
 
-/** Forgets the session and every piece of server data read with it. */
-function endSession(queryClient: QueryClient, state: SessionState) {
-  queryClient.removeQueries({
-    predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
+/**
+ * The one definition of the session query, so whichever hook refetches it,
+ * a session that is not a sales manager's always forgets the server data.
+ */
+function sessionQueryOptions(queryClient: QueryClient) {
+  return queryOptions({
+    queryKey: SESSION_QUERY_KEY,
+    queryFn: async () => {
+      const state = await fetchSession();
+      if (!isManager(state.user)) await forgetServerData(queryClient);
+      return state;
+    },
+    staleTime: Infinity,
   });
-  queryClient.setQueryData(SESSION_QUERY_KEY, state);
 }
 
 /**
- * Asks the portal server, once, whether a session exists. While it is mounted,
- * a 401 to any request ends the session, so the route guard opens the sign-in.
+ * Forgets the session and every piece of server data read with it, on the
+ * phone too (ADR 0002).
+ */
+async function endSession(queryClient: QueryClient, state: SessionState) {
+  await forgetServerData(queryClient);
+  queryClient.setQueryData(SESSION_QUERY_KEY, state);
+}
+
+async function forgetServerData(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== SESSION_QUERY_KEY[0],
+  });
+  await clearKeptNumbers();
+}
+
+/**
+ * Kept numbers exist only if the last person was a sales manager whose
+ * session did not end, so when the session check fails (no connection, a
+ * server error, too many requests) the app keeps them open. The next request
+ * that reaches the server confirms the session or ends it.
+ */
+export function canOpenKeptNumbers(
+  error: unknown,
+  queryClient: QueryClient,
+): boolean {
+  return error instanceof HttpError && hasKeptNumbers(queryClient);
+}
+
+/**
+ * Asks the portal server, once, whether a session exists. No sales manager
+ * means no kept numbers. While it is mounted, a 401 to any request ends the
+ * session, so the route guard opens the sign-in. After an offline start, the
+ * first request that reaches the server asks for the session again.
  */
 export function useSession() {
   const queryClient = useQueryClient();
 
   useEffect(
-    () => onUnauthorized(() => endSession(queryClient, SIGNED_OUT)),
+    () =>
+      onUnauthorized(() => {
+        void endSession(queryClient, SIGNED_OUT);
+      }),
     [queryClient],
   );
 
-  return useQuery({
-    queryKey: SESSION_QUERY_KEY,
-    queryFn: fetchSession,
-    staleTime: Infinity,
-  });
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        const answeredByServer =
+          event.type === "updated" &&
+          event.action.type === "success" &&
+          event.query.queryKey[0] !== SESSION_QUERY_KEY[0];
+        const sessionUnknown =
+          queryClient.getQueryState(SESSION_QUERY_KEY)?.status === "error";
+
+        if (answeredByServer && sessionUnknown) {
+          void queryClient.refetchQueries({ queryKey: SESSION_QUERY_KEY });
+        }
+      }),
+    [queryClient],
+  );
+
+  return useQuery(sessionQueryOptions(queryClient));
 }
 
 /** Reads the session already known, without asking the server. */
 export function useKnownSession(): SessionState {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
-    queryKey: SESSION_QUERY_KEY,
-    queryFn: fetchSession,
+    ...sessionQueryOptions(queryClient),
     enabled: false,
-    staleTime: Infinity,
   });
 
   return data ?? SIGNED_OUT;
@@ -107,7 +163,15 @@ export function useDismissAccessDenied(): () => void {
 }
 
 export function useIsManager(): boolean {
-  return isManager(useKnownSession().user);
+  const queryClient = useQueryClient();
+  const { data, error } = useQuery({
+    ...sessionQueryOptions(queryClient),
+    enabled: false,
+  });
+
+  return (
+    isManager(data?.user ?? null) || canOpenKeptNumbers(error, queryClient)
+  );
 }
 
 export function signInErrorMessage(error: unknown): string {
@@ -143,6 +207,7 @@ export function useSignOut() {
 
   return useMutation({
     mutationFn: () => authService.signOut().catch(() => undefined),
+    // Returned, so the sign-out settles only after the phone forgot the numbers.
     onSettled: () => endSession(queryClient, SIGNED_OUT),
   });
 }

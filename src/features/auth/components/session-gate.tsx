@@ -1,19 +1,22 @@
+import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
 import { Button } from "@/shared/components";
 import { colors } from "@/styles/tokens";
 
-import { useSession } from "../hooks/use-session";
+import { canOpenKeptNumbers, useSession } from "../hooks/use-session";
 import { CONNECTION_FAILURE_MESSAGE } from "../messages";
 
 /**
  * Asks the portal server whether a session exists before any route renders,
  * so the app never flashes the wrong screen on startup. When the server cannot
- * be reached, it says so and offers to ask again.
+ * be checked, it says so and offers to ask again, unless numbers are kept on
+ * the phone.
  */
 export function SessionGate({ children }: { children: ReactNode }) {
   const session = useSession();
+  const queryClient = useQueryClient();
 
   if (session.isPending) {
     return (
@@ -28,7 +31,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (session.isError) {
+  if (session.isError && !canOpenKeptNumbers(session.error, queryClient)) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6">
         <Text className="mb-6 text-center font-sans text-body text-ink">
