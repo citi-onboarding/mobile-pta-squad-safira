@@ -20,7 +20,7 @@ The signed-in sales manager SHALL see two tabs, "Início" with the weekly summar
 
 ### Requirement: Clients at risk from the portal server
 
-The tab SHALL read the clients at risk from the portal server, never from the ERP, with no filter, and SHALL list them in the server's order. Each client SHALL show the band as "Alto" or "Médio", the client's company name, the salesperson's first name followed by "· última compra em {DD/MM/YYYY}", and the main reason. The salesperson's first name SHALL come from the portal user's name and, when the server sends none, from the salesperson's name in the ERP. When the server sends no last purchase, the line SHALL show "· sem compra registrada". When the server marks the contact as overdue, the client SHALL also show "Contato atrasado".
+The tab SHALL read the clients at risk from the portal server, never from the ERP, with no filter, and SHALL list them in the server's order. Each client SHALL show the band as "Alto" or "Médio", the client's company name, the salesperson's first name followed by "· última compra em {DD/MM/YYYY}", and the main reason. The salesperson's first name SHALL come from the portal user's name and, when the server sends none, from the salesperson's name in the ERP. When the server sends no last purchase, the line SHALL show "· sem compra registrada". When the server marks the contact as overdue, the client SHALL also show "Contato atrasado". When the latest contact has a result, the client SHALL show "Contato em {DD/MM}: {result}", with the portal's labels (Vai voltar a comprar, Sem interesse, Problema com a DistriLux, Não atendeu, Cliente perdido); a contact recorded before results existed (`resultado` null) SHALL show no contact line.
 
 #### Scenario: Seed clients at risk
 
@@ -41,6 +41,16 @@ The tab SHALL read the clients at risk from the portal server, never from the ER
 
 - **WHEN** the server marks a high-risk client's contact as overdue
 - **THEN** that client shows "Contato atrasado", and a client not marked does not
+
+#### Scenario: Recorded contact with a result
+
+- **WHEN** the latest contact of a client was recorded on 08/12 with the result `VAI_VOLTAR_A_COMPRAR`
+- **THEN** that client shows "Contato em 08/12: Vai voltar a comprar"
+
+#### Scenario: Contact recorded before results existed
+
+- **WHEN** the latest contact of a client has no result
+- **THEN** that client shows no contact line
 
 ### Requirement: Calculation date and empty states
 
@@ -106,7 +116,7 @@ Until the first answer arrives, the tab SHALL show "Buscando no servidor do port
 
 ### Requirement: Last clients at risk without connection
 
-The app SHALL keep on the phone the last list of clients at risk received from the server, with the time it was fetched, including after the app is closed. A request that fails SHALL NOT replace the kept copy with a failure: after the app is closed and opened again, the kept numbers SHALL show as the last numbers received, with no failure message until a new request fails. When a request never reaches the server and a list is kept, the tab SHALL show "Sem conexão. Mostrando os números de {DD/MM/YYYY HH:mm}." as an alert, with the fetch time in America/Recife, and the kept list.
+The app SHALL keep on the phone the last list of clients at risk received from the server, with the time it was fetched, including after the app is closed. A request that fails SHALL NOT replace the kept copy with a failure: after the app is closed and opened again, the kept numbers SHALL show as the last numbers received, with no failure message until a new request fails. Numbers the server refused (401 or 403) SHALL NOT be kept. When a request never reaches the server and a list is kept, the tab SHALL show "Sem conexão. Mostrando os números de {DD/MM/YYYY HH:mm}." as an alert, with the fetch time in America/Recife, and the kept list.
 
 #### Scenario: Reopened without connection
 

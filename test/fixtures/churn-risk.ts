@@ -4,6 +4,13 @@
  * risk of the back end's seed: C9001 high and C9005 medium.
  */
 
+export type ContactResult =
+  | "VAI_VOLTAR_A_COMPRAR"
+  | "SEM_INTERESSE"
+  | "PROBLEMA_COM_A_DISTRILUX"
+  | "SEM_RESPOSTA"
+  | "CLIENTE_PERDIDO";
+
 export type ChurnRiskItemResponse = {
   riscoId: string;
   cliente: {
@@ -19,7 +26,12 @@ export type ChurnRiskItemResponse = {
   calculadoEm: string;
   ultimaCompraEm: string | null;
   faturamento12MesesCentavos: number;
-  contato: { em: string; porNome: string } | null;
+  contato: {
+    em: string;
+    porNome: string;
+    resultado: ContactResult | null;
+    proximaAcao: string | null;
+  } | null;
   prazoContato: string | null;
   contatoAtrasado: boolean;
 };

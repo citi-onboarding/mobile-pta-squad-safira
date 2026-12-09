@@ -2,7 +2,7 @@
 
 ### Requirement: Session restored on startup
 
-On startup, the app SHALL ask the portal server whether a session exists, and SHALL show nothing that depends on the answer until it arrives. A sales manager session SHALL open the weekly summary without asking for the password again, so the session lasts across closing and reopening the app until the server expires it (8 hours without use). No session (401) SHALL open the sign-in. A session of another role SHALL be signed out and SHALL open the sign-in with "Acesso só para a gerência.". A session of another role, or no session, SHALL also erase every number kept on the phone. When the server cannot be reached and numbers are kept on the phone, the app SHALL open the weekly summary with the kept numbers, without the greeting; once a later request reaches the server, the app SHALL ask for the session again and greet the sales manager. When the server cannot be reached and no numbers are kept, the app SHALL show "Erro ao conectar. Confira a conexão e tente novamente." and SHALL offer "Tentar de novo".
+On startup, the app SHALL ask the portal server whether a session exists, and SHALL show nothing that depends on the answer until it arrives. A sales manager session SHALL open the weekly summary without asking for the password again, so the session lasts across closing and reopening the app until the server expires it (8 hours without use). No session (401) SHALL open the sign-in. A session of another role SHALL be signed out and SHALL open the sign-in with "Acesso só para a gerência.". A session of another role, or no session, SHALL also erase every number kept on the phone. When the session check fails (no connection, a server error, or too many requests) and numbers are kept on the phone, the app SHALL open, or keep open, the weekly summary with the kept numbers, without the greeting; once a later request reaches the server, the app SHALL ask for the session again and greet the sales manager. When the server cannot be reached and no numbers are kept, the app SHALL show "Erro ao conectar. Confira a conexão e tente novamente." and SHALL offer "Tentar de novo".
 
 #### Scenario: Reopened with a valid session
 
@@ -34,9 +34,19 @@ On startup, the app SHALL ask the portal server whether a session exists, and SH
 - **WHEN** the app opened the kept numbers without connection and the sales manager pulls the summary down once the server can be reached
 - **THEN** the app asks the server for the session again and shows "Olá, Fernanda"
 
+#### Scenario: Server error on the session check after an offline start
+
+- **WHEN** the app opened the kept numbers without connection and the session check asked again answers 503 or 429
+- **THEN** the app keeps the kept numbers on screen and does not show the connection failure
+
+#### Scenario: Another role found after an offline start
+
+- **WHEN** the app opened the kept numbers without connection and the session check asked again finds a session of another role
+- **THEN** the app erases the kept numbers and opens the sign-in
+
 ### Requirement: Sign-out
 
-The app SHALL let the signed-in person sign out. Signing out SHALL end the session on the portal server, SHALL erase every number kept on the phone, and SHALL open the sign-in. If the server cannot be reached, the app SHALL still erase the kept numbers and open the sign-in.
+The app SHALL let the signed-in person sign out. Signing out SHALL end the session on the portal server, SHALL erase every number kept on the phone, and SHALL open the sign-in only after they are erased; a pending write of the kept numbers SHALL NOT bring them back. If the server cannot be reached, the app SHALL still erase the kept numbers and open the sign-in.
 
 #### Scenario: Sales manager signs out
 

@@ -36,31 +36,31 @@ export function formatTime(timestamp: number): string {
 
 const CALENDAR_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/**
- * A calendar date from the API (YYYY-MM-DD, such as the first day of a week)
- * as DD/MM. It is not a moment in time, so it is read from the text and no
- * time zone can move it to another day.
- */
-export function formatWeekDay(date: string): string {
+/** Reads YYYY-MM-DD from the text, so no time zone can move the day. */
+function calendarParts(date: string): [string, string, string] {
   const match = CALENDAR_DATE.exec(date);
 
   if (!match) {
     throw new TypeError("Calendar dates must use YYYY-MM-DD.");
   }
 
-  return `${match[3]}/${match[2]}`;
+  return [match[1], match[2], match[3]];
+}
+
+/**
+ * A calendar date from the API (YYYY-MM-DD, such as the first day of a week)
+ * as DD/MM. It is not a moment in time, so it is read from the text.
+ */
+export function formatWeekDay(date: string): string {
+  const [, month, day] = calendarParts(date);
+  return `${day}/${month}`;
 }
 
 /**
  * A calendar date from the API (YYYY-MM-DD, such as a last purchase) as
- * DD/MM/YYYY, read from the text so no time zone can move it.
+ * DD/MM/YYYY, read from the text.
  */
 export function formatCalendarDate(date: string): string {
-  const match = CALENDAR_DATE.exec(date);
-
-  if (!match) {
-    throw new TypeError("Calendar dates must use YYYY-MM-DD.");
-  }
-
-  return `${match[3]}/${match[2]}/${match[1]}`;
+  const [year, month, day] = calendarParts(date);
+  return `${day}/${month}/${year}`;
 }

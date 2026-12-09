@@ -3,6 +3,8 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import type { Query, QueryClient } from "@tanstack/react-query";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
+import { HttpError } from "@/services/http";
+
 /**
  * The last numbers of the portal server kept on the phone for use without a
  * connection (ADR 0002). Only these queries are written; the session never is.
@@ -46,11 +48,22 @@ export function createKeptNumbersPersister() {
   });
 }
 
-/** A failed refresh keeps its data, so it is kept by data, not by status. */
+/** The server refused these numbers to this session, so they are not kept. */
+function wasRefused(error: unknown): boolean {
+  return (
+    error instanceof HttpError && (error.status === 401 || error.status === 403)
+  );
+}
+
+/**
+ * A failed refresh keeps its data, so it is kept by data, not by status,
+ * unless the server refused the numbers.
+ */
 export function isKeptQuery(query: Pick<Query, "queryKey" | "state">): boolean {
   return (
     KEPT_QUERY_ROOTS.has(String(query.queryKey[0])) &&
-    query.state.data !== undefined
+    query.state.data !== undefined &&
+    !wasRefused(query.state.error)
   );
 }
 

@@ -243,7 +243,11 @@ describe("session routing", () => {
       await userEvent.press(screen.getByRole("button", { name: "Sair" }));
 
       expect(await screen.findByText(SIGN_IN_TEXT)).toBeOnTheScreen();
-      await waitFor(() => expect(keptNumbers()).resolves.toBeNull());
+      expect((await keptNumbers()) ?? "").not.toContain("112500");
+      // A write still waiting for the persister's throttle must not bring the
+      // numbers back.
+      await act(() => jest.advanceTimersByTimeAsync(1500));
+      expect((await keptNumbers()) ?? "").not.toContain("112500");
     });
 
     it("erases the kept numbers when the session expires", async () => {
@@ -338,6 +342,61 @@ describe("session routing", () => {
 
         expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
         expect(screen.queryByText(OFFLINE_BANNER)).toBeNull();
+      });
+
+      it.each([503, 429])(
+        "keeps the kept numbers when the session check answers %i after an offline start",
+        async (status) => {
+          mockRoutes(fetchMock, {
+            "GET /auth/me": [networkFailure(), jsonResponse(null, { status })],
+            "GET /painel/semana": [
+              networkFailure(),
+              jsonResponse(weeklySummaryResponse()),
+            ],
+          });
+          await startApp();
+          await screen.findByText(OFFLINE_BANNER);
+
+          const { refreshControl } = screen.getByTestId(
+            "weekly-summary-scroll",
+          ).props;
+          await act(async () => {
+            refreshControl.props.onRefresh();
+          });
+          await waitFor(() =>
+            expect(callsTo(fetchMock, "GET /auth/me")).toHaveLength(2),
+          );
+          await act(() => jest.advanceTimersByTimeAsync(100));
+
+          expect(screen.getByText(SALES)).toBeOnTheScreen();
+          expect(screen.queryByText(OFFLINE_TEXT)).toBeNull();
+        },
+      );
+
+      it("erases the kept numbers when the session checked again belongs to another role", async () => {
+        mockRoutes(fetchMock, {
+          "GET /auth/me": [networkFailure(), jsonResponse(SALESPERSON)],
+          // Once that person is signed out, the server refuses the numbers.
+          "GET /painel/semana": [
+            networkFailure(),
+            jsonResponse(weeklySummaryResponse()),
+            jsonResponse(null, { status: 401 }),
+          ],
+          "POST /auth/logout": [jsonResponse(null, { status: 204 })],
+        });
+        await startApp();
+        await screen.findByText(OFFLINE_BANNER);
+
+        const { refreshControl } = screen.getByTestId(
+          "weekly-summary-scroll",
+        ).props;
+        await act(async () => {
+          refreshControl.props.onRefresh();
+        });
+
+        expect(await screen.findByText(SIGN_IN_TEXT)).toBeOnTheScreen();
+        await act(() => jest.advanceTimersByTimeAsync(1500));
+        expect((await keptNumbers()) ?? "").not.toContain("112500");
       });
 
       it("erases the kept numbers when the server finds no session", async () => {

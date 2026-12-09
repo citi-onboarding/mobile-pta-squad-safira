@@ -25,6 +25,13 @@ Show the sales manager the clients at churn risk with the main reason of each, a
 - `AppProviders` uses `PersistQueryClientProvider` with no validity (`maxAge: Infinity`), `gcTime: Infinity`, and `networkMode: "always"`.
 - `auth`: ending the session (sign-out, 401) erases the kept numbers, and so does a startup that finds no session or another role; with no connection on startup and numbers kept, the gate opens the tabs, and the first answer from the server asks for the session again (greeting back, or sign-in on a 401).
 - Review fix: a failed refresh is kept as the last numbers received, never as a failure, so a reopened app shows the numbers and not an error.
+- PM review fixes (2026-12-09):
+  - one session query definition (`sessionQueryOptions`) for `useSession`, `useKnownSession`, and `useIsManager`, so any refetch that finds another role erases the kept numbers;
+  - sign-out and session end await the erase of the kept numbers;
+  - numbers refused with 401 or 403 are not kept;
+  - after an offline start, any failure of the session check (5xx, 429, network) keeps the kept numbers open instead of the connection failure screen;
+  - the risk card shows "Contato em {DD/MM}: {result}" (question 20; `contato.resultado` and `contato.proximaAcao` from backend #62);
+  - `KeptDataScreen` in `src/shared/components` holds the header, pull to refresh, and states of both tabs; the tabs no longer add the bottom safe area that the tab bar already keeps; the tab bar keeps React Navigation's own height and insets; `formatWeekDay` and `formatCalendarDate` share one parser.
 
 ## Resulting behavior
 

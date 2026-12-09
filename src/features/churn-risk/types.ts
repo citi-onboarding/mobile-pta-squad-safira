@@ -9,6 +9,14 @@ export type ChurnRiskList = {
   itens: ChurnRiskItem[];
 };
 
+/** What the salesperson heard when trying the contact (question 20). */
+export type ContactResult =
+  | "VAI_VOLTAR_A_COMPRAR"
+  | "SEM_INTERESSE"
+  | "PROBLEMA_COM_A_DISTRILUX"
+  | "SEM_RESPOSTA"
+  | "CLIENTE_PERDIDO";
+
 export type ChurnRiskItem = {
   riscoId: string;
   cliente: {
@@ -24,7 +32,13 @@ export type ChurnRiskItem = {
   calculadoEm: string;
   ultimaCompraEm: string | null;
   faturamento12MesesCentavos: number;
-  contato: { em: string; porNome: string } | null;
+  /** `resultado` and `proximaAcao` are `null` on contacts recorded before 08/12. */
+  contato: {
+    em: string;
+    porNome: string;
+    resultado: ContactResult | null;
+    proximaAcao: string | null;
+  } | null;
   prazoContato: string | null;
   contatoAtrasado: boolean;
 };

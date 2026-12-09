@@ -1,30 +1,26 @@
-import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, View } from "react-native";
 
-import {
-  ACCESS_DENIED_MESSAGE,
-  KeptDataAlerts,
-  LoadingState,
-  OFFLINE_MESSAGE,
-  ProblemState,
-} from "@/shared/components";
-import type { KeptQueryProblem } from "@/shared/hooks";
-import {
-  firstName,
-  formatCalendarDate,
-  formatDay,
-  formatTime,
-} from "@/shared/utils";
-import { colors } from "@/styles/tokens";
+import { KeptDataScreen } from "@/shared/components";
+import { firstName, formatCalendarDate, formatDay } from "@/shared/utils";
 
 import { useChurnRisk } from "../hooks/use-churn-risk";
-import type { ChurnRiskItem, ChurnRiskList } from "../types";
+import type { ChurnRiskItem, ChurnRiskList, ContactResult } from "../types";
 
-const PROBLEM_MESSAGES: Record<KeptQueryProblem, string> = {
-  offline: OFFLINE_MESSAGE,
-  "access-denied": ACCESS_DENIED_MESSAGE,
-  error: "Não foi possível carregar os clientes em risco.",
+// The same labels as the portal's contact form.
+const CONTACT_RESULTS: Record<ContactResult, string> = {
+  VAI_VOLTAR_A_COMPRAR: "Vai voltar a comprar",
+  SEM_INTERESSE: "Sem interesse",
+  PROBLEMA_COM_A_DISTRILUX: "Problema com a DistriLux",
+  SEM_RESPOSTA: "Não atendeu",
+  CLIENTE_PERDIDO: "Cliente perdido",
 };
+
+/** "Contato em DD/MM: {result}", or nothing for a contact with no result. */
+function contactLine({ contato }: ChurnRiskItem): string | null {
+  if (!contato?.resultado) return null;
+  const day = formatDay(Date.parse(contato.em)).slice(0, 5);
+  return `Contato em ${day}: ${CONTACT_RESULTS[contato.resultado]}`;
+}
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -38,60 +34,18 @@ function isOlderThanSevenDays(timestamp: number): boolean {
  * calculation and the main reason of each (PRD F16, RN-20). Pull to refresh.
  */
 export function ChurnRiskScreen() {
-  const insets = useSafeAreaInsets();
-  const risk = useChurnRisk();
-  const fetchedAt = formatTime(risk.fetchedAt);
+  const { list, ...state } = useChurnRisk();
 
   return (
-    <ScrollView
+    <KeptDataScreen
       testID="churn-risk-scroll"
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-4 px-6 pt-6"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={risk.isRefreshing}
-          onRefresh={risk.refresh}
-          tintColor={colors.brand.DEFAULT}
-          colors={[colors.brand.DEFAULT]}
-        />
-      }
+      title="Clientes em risco"
+      errorMessage="Não foi possível carregar os clientes em risco."
+      state={state}
+      hasData={list !== undefined}
     >
-      <View>
-        <Text
-          accessibilityRole="header"
-          className="font-sans-bold text-title-2 text-ink"
-        >
-          Clientes em risco
-        </Text>
-        {risk.list ? (
-          <Text
-            accessibilityLabel={`Puxe para atualizar. Atualizado às ${fetchedAt}`}
-            className="mt-1 font-sans text-body text-ink-muted"
-          >
-            {`↓ Puxe para atualizar · atualizado às ${fetchedAt}`}
-          </Text>
-        ) : null}
-      </View>
-
-      {risk.isLoading ? <LoadingState /> : null}
-
-      {risk.problem ? (
-        <ProblemState
-          message={PROBLEM_MESSAGES[risk.problem]}
-          onRetry={risk.problem === "access-denied" ? undefined : risk.retry}
-          retrying={risk.isRetrying}
-        />
-      ) : null}
-
-      <KeptDataAlerts
-        offline={risk.offline}
-        refreshFailed={risk.refreshFailed}
-        fetchedAt={risk.fetchedAt}
-      />
-
-      {risk.list ? <RiskList list={risk.list} /> : null}
-    </ScrollView>
+      {list ? <RiskList list={list} /> : null}
+    </KeptDataScreen>
   );
 }
 
@@ -131,12 +85,14 @@ function RiskEntry({ item }: { item: ChurnRiskItem }) {
   const purchase = item.ultimaCompraEm
     ? `${salesperson} · última compra em ${formatCalendarDate(item.ultimaCompraEm)}`
     : `${salesperson} · sem compra registrada`;
+  const contact = contactLine(item);
   const label = [
     `Risco ${band.toLowerCase()}`,
     item.cliente.razaoSocial,
     purchase,
     item.motivoPrincipal.replace(/\.$/, ""),
     item.contatoAtrasado ? "Contato atrasado" : null,
+    contact,
   ]
     .filter(Boolean)
     .join(". ");
@@ -171,6 +127,9 @@ function RiskEntry({ item }: { item: ChurnRiskItem }) {
       <Text className="font-sans text-body text-ink">
         {item.motivoPrincipal}
       </Text>
+      {contact ? (
+        <Text className="font-sans text-body text-ink-muted">{contact}</Text>
+      ) : null}
     </View>
   );
 }

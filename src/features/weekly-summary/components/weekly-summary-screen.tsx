@@ -1,41 +1,17 @@
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, Text, View } from "react-native";
 
-import {
-  ACCESS_DENIED_MESSAGE,
-  Card,
-  KeptDataAlerts,
-  LoadingState,
-  OFFLINE_MESSAGE,
-  ProblemState,
-} from "@/shared/components";
+import { Card, KeptDataScreen } from "@/shared/components";
 import {
   firstName,
   formatDateTime,
   formatDay,
   formatMoney,
-  formatTime,
   formatWeekDay,
 } from "@/shared/utils";
-import { colors } from "@/styles/tokens";
-
-import type { KeptQueryProblem } from "@/shared/hooks";
 
 import { useWeeklySummary } from "../hooks/use-weekly-summary";
 import type { SalespersonSales, WeeklySummary } from "../types";
 import { SalesGauge } from "./sales-gauge";
-
-const PROBLEM_MESSAGES: Record<KeptQueryProblem, string> = {
-  offline: OFFLINE_MESSAGE,
-  "access-denied": ACCESS_DENIED_MESSAGE,
-  error: "Não foi possível carregar os números da semana.",
-};
 
 // Numbers keep fixed-width digits, so amounts line up (DESIGN.md).
 const TABULAR = { fontVariant: ["tabular-nums" as const] };
@@ -49,62 +25,20 @@ export function WeeklySummaryScreen({
 }: {
   onOpenRisk: () => void;
 }) {
-  const insets = useSafeAreaInsets();
-  const week = useWeeklySummary();
-  const fetchedAt = formatTime(week.fetchedAt);
+  const { summary, ...state } = useWeeklySummary();
 
   return (
-    <ScrollView
+    <KeptDataScreen
       testID="weekly-summary-scroll"
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-4 px-6 pt-6"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={week.isRefreshing}
-          onRefresh={week.refresh}
-          tintColor={colors.brand.DEFAULT}
-          colors={[colors.brand.DEFAULT]}
-        />
-      }
+      title="Esta semana"
+      errorMessage="Não foi possível carregar os números da semana."
+      state={state}
+      hasData={summary !== undefined}
     >
-      <View>
-        <Text
-          accessibilityRole="header"
-          className="font-sans-bold text-title-2 text-ink"
-        >
-          Esta semana
-        </Text>
-        {week.summary ? (
-          <Text
-            accessibilityLabel={`Puxe para atualizar. Atualizado às ${fetchedAt}`}
-            className="mt-1 font-sans text-body text-ink-muted"
-          >
-            {`↓ Puxe para atualizar · atualizado às ${fetchedAt}`}
-          </Text>
-        ) : null}
-      </View>
-
-      {week.isLoading ? <LoadingState /> : null}
-
-      {week.problem ? (
-        <ProblemState
-          message={PROBLEM_MESSAGES[week.problem]}
-          onRetry={week.problem === "access-denied" ? undefined : week.retry}
-          retrying={week.isRetrying}
-        />
+      {summary ? (
+        <WeekNumbers summary={summary} onOpenRisk={onOpenRisk} />
       ) : null}
-
-      <KeptDataAlerts
-        offline={week.offline}
-        refreshFailed={week.refreshFailed}
-        fetchedAt={week.fetchedAt}
-      />
-
-      {week.summary ? (
-        <WeekNumbers summary={week.summary} onOpenRisk={onOpenRisk} />
-      ) : null}
-    </ScrollView>
+    </KeptDataScreen>
   );
 }
 

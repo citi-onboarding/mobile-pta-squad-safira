@@ -132,6 +132,50 @@ describe("ChurnRiskScreen", () => {
       expect(screen.getAllByText("Contato atrasado")).toHaveLength(1);
     });
 
+    it("shows the recorded contact and its result", async () => {
+      await showList(
+        jsonResponse(
+          churnRiskResponse({
+            itens: [
+              highRiskItem({
+                contato: {
+                  em: "2026-12-08T13:00:00.000Z",
+                  porNome: "Patrícia Lins",
+                  resultado: "VAI_VOLTAR_A_COMPRAR",
+                  proximaAcao: "Ligar de novo na sexta.",
+                },
+              }),
+            ],
+          }),
+        ),
+      );
+
+      expect(
+        screen.getByText("Contato em 08/12: Vai voltar a comprar"),
+      ).toBeOnTheScreen();
+    });
+
+    it("shows no contact line for a contact recorded before results existed", async () => {
+      await showList(
+        jsonResponse(
+          churnRiskResponse({
+            itens: [
+              highRiskItem({
+                contato: {
+                  em: "2026-12-05T13:00:00.000Z",
+                  porNome: "Fernanda Cavalcanti",
+                  resultado: null,
+                  proximaAcao: null,
+                },
+              }),
+            ],
+          }),
+        ),
+      );
+
+      expect(screen.queryByText(/^Contato em/)).toBeNull();
+    });
+
     it("reads each client as one sentence to a screen reader", async () => {
       await showList(
         jsonResponse(
