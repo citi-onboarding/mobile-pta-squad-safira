@@ -26,6 +26,7 @@
     "spec:validate": "openspec validate --all --strict --no-interactive",
     "skills:check": "node scripts/check-agent-skills.mjs",
     "skills:sync": "node scripts/check-agent-skills.mjs --sync",
+    "understanding:skip": "node scripts/understanding-check.mjs skip",
     "test:tooling": "node --test \"tests/tooling/**/*.test.mjs\"",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:tooling && pnpm spec:validate && pnpm skills:check",
     "prepare": "husky && node scripts/check-agent-skills.mjs --sync"
