@@ -73,7 +73,7 @@ Run on Node 22.23.5 (`engines` >=22.13) in `C:\dev\mobile-pta-squad-safira`:
 - Specifications: `openspec/changes/handle-contract-notices/specs/contract-notices/spec.md`
 - Design: `openspec/changes/handle-contract-notices/design.md`
 - Tasks: `openspec/changes/handle-contract-notices/tasks.md`
-- ADRs: ADR-0002 (last numbers kept on the phone). Backend: change `handle-contract-notices` and its ADR 0012. Web: change `handle-contract-notices`.
+- ADRs: ADR-0002 (last numbers kept on the phone). Backend: change `handle-contract-notices` and its ADR 0013. Web: change `handle-contract-notices`.
 
 ## Usage
 
