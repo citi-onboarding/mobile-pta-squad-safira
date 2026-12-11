@@ -40,6 +40,15 @@ describe("isKeptQuery", () => {
     );
   });
 
+  it("keeps the notices like the other numbers", () => {
+    expect(
+      isKeptQuery({
+        queryKey: ["notices"],
+        state: { data: { contratos: [], pedidos: [] }, error: null },
+      } as unknown as Parameters<typeof isKeptQuery>[0]),
+    ).toBe(true);
+  });
+
   it.each([401, 403])(
     "does not keep numbers the server refused with %i",
     (status) => {

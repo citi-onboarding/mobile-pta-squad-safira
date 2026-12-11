@@ -6,6 +6,8 @@ export type ButtonVariant = "primary" | "secondary" | "ghost";
 
 export type ButtonProps = {
   label: string;
+  /** What a screen reader reads, when the label alone is not enough. */
+  accessibilityLabel?: string;
   onPress?: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -40,6 +42,7 @@ const disabledLabel = "text-on-disabled";
 
 export function Button({
   label: text,
+  accessibilityLabel,
   onPress,
   variant = "primary",
   disabled = false,
@@ -52,6 +55,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? text}
       accessibilityState={{ disabled: isInactive, busy: loading }}
       disabled={isInactive}
       onPress={onPress}

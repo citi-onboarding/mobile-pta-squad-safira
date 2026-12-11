@@ -5,6 +5,11 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { churnRiskResponse } from "@test/fixtures/churn-risk";
+import {
+  PAST_DEADLINE_ID,
+  noticesResponse,
+  toWarnContract,
+} from "@test/fixtures/contract-notices";
 import { keepOnPhone } from "@test/fixtures/kept-numbers";
 import {
   MANAGER,
@@ -17,11 +22,13 @@ import {
   mockRoutes,
   networkFailure,
   pending,
+  type Routes,
 } from "@test/mocks/http-routes";
 import { act, screen, userEvent, waitFor } from "@test/render";
 import { renderRouter } from "expo-router/testing-library";
 
 import AppLayout from "@/app/(app)/_layout";
+import NoticesRoute from "@/app/(app)/avisos";
 import WeeklySummaryRoute from "@/app/(app)/index";
 import RiskRoute from "@/app/(app)/risco";
 import SignInRoute from "@/app/(auth)/entrar";
@@ -38,6 +45,15 @@ jest.mock(
 );
 
 const fetchMock = mockFetch();
+
+// Every signed-in start reads the notices for the tab's count (E03); a test
+// that does not look at them gets none.
+function mockAppRoutes(routes: Routes) {
+  mockRoutes(fetchMock, {
+    "GET /avisos": [jsonResponse(noticesResponse([], []))],
+    ...routes,
+  });
+}
 
 const SIGN_IN_TEXT = "Entre com o mesmo e-mail e senha do portal.";
 const OFFLINE_TEXT = "Erro ao conectar. Confira a conexão e tente novamente.";
@@ -69,6 +85,7 @@ function startApp() {
       "(app)/_layout": AppLayout,
       "(app)/index": WeeklySummaryRoute,
       "(app)/risco": RiskRoute,
+      "(app)/avisos": NoticesRoute,
     },
     { initialUrl: "/" },
   );
@@ -76,7 +93,7 @@ function startApp() {
 
 describe("session routing", () => {
   it("opens the weekly summary when a sales manager session exists", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(MANAGER)],
       "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
     });
@@ -89,7 +106,7 @@ describe("session routing", () => {
   });
 
   it("opens the sign-in when there is no session", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(null, { status: 401 })],
     });
 
@@ -100,7 +117,7 @@ describe("session routing", () => {
   });
 
   it("signs out a session of another role and explains why", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(SALESPERSON)],
       "POST /auth/logout": [jsonResponse(null, { status: 204 })],
     });
@@ -116,7 +133,7 @@ describe("session routing", () => {
   });
 
   it("offers a retry when the server cannot be reached on startup", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [networkFailure(), jsonResponse(MANAGER)],
       "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
     });
@@ -133,7 +150,7 @@ describe("session routing", () => {
   });
 
   it("takes a sales manager from the sign-in to the weekly summary", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [
         jsonResponse(null, { status: 401 }),
         jsonResponse(MANAGER),
@@ -154,7 +171,7 @@ describe("session routing", () => {
   });
 
   it("returns to the sign-in when the session expires", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(MANAGER)],
       "GET /painel/semana": [jsonResponse(null, { status: 401 })],
     });
@@ -165,7 +182,7 @@ describe("session routing", () => {
   });
 
   it("signs out on the server and returns to the sign-in", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(MANAGER)],
       "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
       "POST /auth/logout": [jsonResponse(null, { status: 204 })],
@@ -179,7 +196,7 @@ describe("session routing", () => {
   });
 
   it("returns to the sign-in even when the sign-out cannot reach the server", async () => {
-    mockRoutes(fetchMock, {
+    mockAppRoutes({
       "GET /auth/me": [jsonResponse(MANAGER)],
       "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
       "POST /auth/logout": [networkFailure()],
@@ -195,7 +212,7 @@ describe("session routing", () => {
 
   describe("tabs", () => {
     it("shows the tabs Início and Risco and opens the clients at risk", async () => {
-      mockRoutes(fetchMock, {
+      mockAppRoutes({
         "GET /auth/me": [jsonResponse(MANAGER)],
         "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
         "GET /clientes-em-risco": [jsonResponse(churnRiskResponse())],
@@ -212,8 +229,70 @@ describe("session routing", () => {
       expect(callsTo(fetchMock, "GET /clientes-em-risco")).toHaveLength(1);
     });
 
+    it("counts the notices on the Avisos tab and opens them", async () => {
+      mockAppRoutes({
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /avisos": [jsonResponse(noticesResponse())],
+      });
+      await startApp();
+
+      expect(await screen.findByText("Avisos (3)")).toBeOnTheScreen();
+      expect(
+        screen.getByLabelText("Avisos, 3 avisos pendentes"),
+      ).toBeOnTheScreen();
+      await userEvent.press(screen.getByText("Avisos (3)"));
+
+      expect(
+        await screen.findByText("Construtora Escarpa S.A."),
+      ).toBeOnTheScreen();
+      // Read for the count at sign-in, and again when the tab opens.
+      expect(callsTo(fetchMock, "GET /avisos")).toHaveLength(2);
+    });
+
+    it("shows Avisos with no number when nothing is pending", async () => {
+      mockAppRoutes({
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+      });
+      await startApp();
+      await screen.findByText("Esta semana");
+
+      await waitFor(() =>
+        expect(callsTo(fetchMock, "GET /avisos")).toHaveLength(1),
+      );
+      expect(screen.getByText("Avisos")).toBeOnTheScreen();
+      expect(screen.queryByText(/^Avisos \(/)).toBeNull();
+    });
+
+    it("lowers the count after a notice is marked as handled", async () => {
+      mockAppRoutes({
+        "GET /auth/me": [jsonResponse(MANAGER)],
+        "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
+        "GET /avisos": [
+          jsonResponse(noticesResponse(undefined, [])),
+          jsonResponse(noticesResponse(undefined, [])),
+          jsonResponse(noticesResponse([toWarnContract()], [])),
+        ],
+        [`POST /contratos/${PAST_DEADLINE_ID}/aviso-tratado`]: [
+          jsonResponse({ id: PAST_DEADLINE_ID }),
+        ],
+      });
+      await startApp();
+      await userEvent.press(await screen.findByText("Avisos (2)"));
+
+      await userEvent.press(
+        await screen.findByRole("button", {
+          name: "Marcar como tratado o aviso do contrato CT-SEED-03",
+        }),
+      );
+      await userEvent.press(screen.getByRole("button", { name: "Confirmar" }));
+
+      expect(await screen.findByText("Avisos (1)")).toBeOnTheScreen();
+    });
+
     it("opens the risk tab from the clients at risk of the week", async () => {
-      mockRoutes(fetchMock, {
+      mockAppRoutes({
         "GET /auth/me": [jsonResponse(MANAGER)],
         "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
         "GET /clientes-em-risco": [jsonResponse(churnRiskResponse())],
@@ -232,7 +311,7 @@ describe("session routing", () => {
 
   describe("numbers kept on the phone", () => {
     it("erases the kept numbers when the sales manager signs out", async () => {
-      mockRoutes(fetchMock, {
+      mockAppRoutes({
         "GET /auth/me": [jsonResponse(MANAGER)],
         "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
         "POST /auth/logout": [jsonResponse(null, { status: 204 })],
@@ -251,7 +330,7 @@ describe("session routing", () => {
     });
 
     it("erases the kept numbers when the session expires", async () => {
-      mockRoutes(fetchMock, {
+      mockAppRoutes({
         "GET /auth/me": [jsonResponse(MANAGER)],
         "GET /painel/semana": [jsonResponse(weeklySummaryResponse())],
         "GET /clientes-em-risco": [jsonResponse(null, { status: 401 })],
@@ -266,7 +345,7 @@ describe("session routing", () => {
     });
 
     it("shows another account none of the previous numbers", async () => {
-      mockRoutes(fetchMock, {
+      mockAppRoutes({
         "GET /auth/me": [jsonResponse(MANAGER), jsonResponse(OTHER_MANAGER)],
         "GET /painel/semana": [
           jsonResponse(weeklySummaryResponse()),
@@ -306,7 +385,8 @@ describe("session routing", () => {
       });
 
       it("opens the kept numbers without connection, with no greeting", async () => {
-        mockRoutes(fetchMock, {
+        mockAppRoutes({
+          "GET /avisos": [networkFailure()],
           "GET /auth/me": [networkFailure()],
           "GET /painel/semana": [networkFailure()],
         });
@@ -323,7 +403,8 @@ describe("session routing", () => {
       });
 
       it("greets the sales manager once a request reaches the server again", async () => {
-        mockRoutes(fetchMock, {
+        mockAppRoutes({
+          "GET /avisos": [networkFailure()],
           "GET /auth/me": [networkFailure(), jsonResponse(MANAGER)],
           "GET /painel/semana": [
             networkFailure(),
@@ -347,7 +428,8 @@ describe("session routing", () => {
       it.each([503, 429])(
         "keeps the kept numbers when the session check answers %i after an offline start",
         async (status) => {
-          mockRoutes(fetchMock, {
+          mockAppRoutes({
+            "GET /avisos": [networkFailure()],
             "GET /auth/me": [networkFailure(), jsonResponse(null, { status })],
             "GET /painel/semana": [
               networkFailure(),
@@ -374,7 +456,8 @@ describe("session routing", () => {
       );
 
       it("erases the kept numbers when the session checked again belongs to another role", async () => {
-        mockRoutes(fetchMock, {
+        mockAppRoutes({
+          "GET /avisos": [networkFailure()],
           "GET /auth/me": [networkFailure(), jsonResponse(SALESPERSON)],
           // Once that person is signed out, the server refuses the numbers.
           "GET /painel/semana": [
@@ -400,7 +483,8 @@ describe("session routing", () => {
       });
 
       it("erases the kept numbers when the server finds no session", async () => {
-        mockRoutes(fetchMock, {
+        mockAppRoutes({
+          "GET /avisos": [networkFailure()],
           "GET /auth/me": [jsonResponse(null, { status: 401 })],
         });
 
@@ -413,7 +497,8 @@ describe("session routing", () => {
       });
 
       it("erases the kept numbers when the session belongs to another role", async () => {
-        mockRoutes(fetchMock, {
+        mockAppRoutes({
+          "GET /avisos": [networkFailure()],
           "GET /auth/me": [jsonResponse(SALESPERSON)],
           "POST /auth/logout": [jsonResponse(null, { status: 204 })],
         });
