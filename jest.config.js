@@ -12,7 +12,13 @@ module.exports = {
 
   // Jest 30 also collects `.mjs` tests; the tooling tests run on node:test
   // (`pnpm test:tooling`), not on Jest.
-  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/tests/tooling/"],
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "<rootDir>/tests/tooling/",
+    // the video skill carries its own node:test suite and sample code
+    "<rootDir>/.agents/skills/video-arquitetura-citi/",
+    "<rootDir>/.claude/skills/video-arquitetura-citi/",
+  ],
 
   // These aliases must agree with tsconfig.json. Order matters:
   // "@/assets/*" is more specific and has to be evaluated before "@/*".
