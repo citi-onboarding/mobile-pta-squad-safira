@@ -41,6 +41,8 @@ module.exports = [
       "example/**",
       "expo-env.d.ts",
       "nativewind-env.d.ts",
+      ".agents/skills/video-arquitetura-citi/**",
+      ".claude/skills/video-arquitetura-citi/**",
     ],
   },
 
