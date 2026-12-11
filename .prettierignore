@@ -13,3 +13,7 @@ nativewind-env.d.ts
 # makes `format:check` fail after every regeneration.
 .agents/skills/openspec-*
 .claude/skills/openspec-*
+
+# Skill de video copiada de fora, com estilo e ambiente Node proprios.
+.agents/skills/video-arquitetura-citi
+.claude/skills/video-arquitetura-citi
