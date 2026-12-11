@@ -24,3 +24,7 @@
   - Finding, fixed: under coverage, the screen file's first test timed out at 5 s on its cold first render. It now has its own 15 s limit with the reason in a comment.
 - [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, and `pnpm build` (new route), and record the results. `pnpm run doctor` is not needed: no dependency or `app.json` change. Format passes; `verify` 208 of 208, tooling 41 of 41, OpenSpec 6 of 6; coverage 208 of 208 (98.2 / 95.66 / 96.32 / 98.61); `build` exports `/(app)/avisos`.
 - [x] 5.3 Write `docs/changes/handle-contract-notices.md` and evaluate an ADR. Written. ADR not needed: it reuses ADR 0002 with one more kept root.
+
+## PM review (11/12)
+
+- [x] Spec first: other contracts cannot be marked while one mark is in progress, and the refusal message stays when no notice is left. Red: 2 failures. Green: "Marcar como tratado" is disabled while pending (`onAsk` skips the reset of a mark in flight), and the empty list keeps the error banner above "Nenhum aviso pendente.". `pnpm verify`: 210 tests.

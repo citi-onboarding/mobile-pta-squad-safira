@@ -58,30 +58,35 @@ function NoticeList({ notices }: { notices: Notices }) {
   const mark = useMarkNoticeHandled();
   const [asking, setAsking] = useState<string | null>(null);
 
+  const problem = mark.isError ? noticeProblem(mark.error) : null;
+  const failure = mark.isError ? (
+    <ErrorBanner message={problem ? PROBLEM_MESSAGES[problem] : MARK_FAILED} />
+  ) : null;
+
+  // A refusal of the last notice still says why, above the empty text.
   if (notices.contratos.length === 0 && notices.pedidos.length === 0) {
     return (
-      <Text className="font-sans text-body text-ink">
-        Nenhum aviso pendente.
-      </Text>
+      <>
+        {failure}
+        <Text className="font-sans text-body text-ink">
+          Nenhum aviso pendente.
+        </Text>
+      </>
     );
   }
 
-  const problem = mark.isError ? noticeProblem(mark.error) : null;
-
   return (
     <>
-      {mark.isError ? (
-        <ErrorBanner
-          message={problem ? PROBLEM_MESSAGES[problem] : MARK_FAILED}
-        />
-      ) : null}
+      {failure}
       {notices.contratos.map((contract) => (
         <ContractEntry
           key={contract.id}
           contract={contract}
           asking={asking === contract.id}
           pending={mark.isPending}
+          // Resetting a mark in flight would lose its answer.
           onAsk={() => {
+            if (mark.isPending) return;
             mark.reset();
             setAsking(contract.id);
           }}
@@ -155,6 +160,7 @@ function ContractEntry({
           label="Marcar como tratado"
           accessibilityLabel={`Marcar como tratado o aviso do contrato ${contract.numero}`}
           variant="secondary"
+          disabled={pending}
           onPress={onAsk}
         />
       )}

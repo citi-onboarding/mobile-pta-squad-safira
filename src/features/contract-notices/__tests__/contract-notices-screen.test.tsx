@@ -170,6 +170,37 @@ describe("ContractNoticesScreen", () => {
       expect(screen.getByRole("button", { name: "Confirmar" })).toBeBusy();
     });
 
+    it("keeps the message when the last notice was already handled", async () => {
+      await showNotices(
+        [
+          jsonResponse(noticesResponse([pastDeadlineContract()], [])),
+          jsonResponse(noticesResponse([], [])),
+        ],
+        [jsonResponse(noticeConflict("AVISO_JA_TRATADO"), { status: 409 })],
+      );
+
+      await askToMark();
+      await userEvent.press(screen.getByRole("button", { name: "Confirmar" }));
+
+      expect(
+        await screen.findByText("Nenhum aviso pendente."),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("Este aviso já foi tratado.")).toBeOnTheScreen();
+    });
+
+    it("keeps the other contracts from being marked while one is in progress", async () => {
+      await showNotices([jsonResponse(noticesResponse())], [pending()]);
+
+      await askToMark();
+      await userEvent.press(screen.getByRole("button", { name: "Confirmar" }));
+
+      expect(
+        screen.getByRole("button", {
+          name: "Marcar como tratado o aviso do contrato CT-SEED-02",
+        }),
+      ).toBeDisabled();
+    });
+
     it("closes the question on Cancelar and sends nothing", async () => {
       await showNotices([jsonResponse(noticesResponse())]);
 

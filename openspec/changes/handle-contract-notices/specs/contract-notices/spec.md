@@ -39,7 +39,7 @@ The tab SHALL read the notices from the portal server, never from the ERP, and S
 
 ### Requirement: Mark a contract notice as handled
 
-Touching "Marcar como tratado" SHALL ask, in the same place, "Marcar o aviso do contrato {número} como tratado?" with "Confirmar" and "Cancelar". "Cancelar" SHALL close the question and send nothing. "Confirmar" SHALL ask the server to mark that contract's notice, show that it is in progress, and then read the notices again, so the contract leaves the list and the count. When the server refuses, the app SHALL choose the message by `codigo`, never by its text: `AVISO_JA_TRATADO` shows "Este aviso já foi tratado." and `CONTRATO_SEM_AVISO` shows "Este contrato não tem mais aviso para tratar.", and both read the notices again. Any other failure, including no connection, SHALL show "Não foi possível marcar o aviso como tratado. Tente de novo." and keep the contract.
+Touching "Marcar como tratado" SHALL ask, in the same place, "Marcar o aviso do contrato {número} como tratado?" with "Confirmar" and "Cancelar". "Cancelar" SHALL close the question and send nothing. "Confirmar" SHALL ask the server to mark that contract's notice, show that it is in progress, keep the other contracts from being marked until the server answers, and then read the notices again, so the contract leaves the list and the count. When the server refuses, the app SHALL choose the message by `codigo`, never by its text: `AVISO_JA_TRATADO` shows "Este aviso já foi tratado." and `CONTRATO_SEM_AVISO` shows "Este contrato não tem mais aviso para tratar.", and both read the notices again, keeping the message visible even when no notice is left. Any other failure, including no connection, SHALL show "Não foi possível marcar o aviso como tratado. Tente de novo." and keep the contract.
 
 #### Scenario: Mark a notice
 
@@ -55,6 +55,16 @@ Touching "Marcar como tratado" SHALL ask, in the same place, "Marcar o aviso do 
 
 - **WHEN** the server refuses with `AVISO_JA_TRATADO`
 - **THEN** the tab shows "Este aviso já foi tratado." and reads the notices again
+
+#### Scenario: The last notice was already handled
+
+- **WHEN** the server refuses with `AVISO_JA_TRATADO` and the notices read again are empty
+- **THEN** "Este aviso já foi tratado." stays on the tab with "Nenhum aviso pendente."
+
+#### Scenario: Another contract while marking
+
+- **WHEN** the sales manager confirms CT-SEED-03 and the server has not answered
+- **THEN** "Marcar como tratado" on CT-SEED-02 cannot be touched
 
 #### Scenario: Contract without a notice
 
