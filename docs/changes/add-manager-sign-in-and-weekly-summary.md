@@ -1,11 +1,11 @@
 ---
 change_id: add-manager-sign-in-and-weekly-summary
 date: 2026-12-01
-status: in-progress # in-progress | shipped | deprecated
+status: shipped # in-progress | shipped | deprecated
 owners: [Beatriz]
 tags: [mobile, auth, dashboard]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/add-manager-sign-in-and-weekly-summary/
+openspec_change: openspec/changes/archive/2026-12-11-add-manager-sign-in-and-weekly-summary/
 ---
 
 # Manager sign-in and "Esta semana" (MOB-01)
