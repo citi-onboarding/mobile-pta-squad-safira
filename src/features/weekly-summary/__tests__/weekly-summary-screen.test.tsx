@@ -19,6 +19,8 @@ import { WeeklySummaryScreen } from "../components/weekly-summary-screen";
 
 const fetchMock = mockFetch();
 
+const openRisk = jest.fn();
+
 // Intl separates the currency symbol with a no-break space; the tests write
 // amounts as people read them.
 const visible = (text: string) => text.replace(/ /g, " ");
@@ -42,7 +44,7 @@ function answerSummary(...answers: RouteAnswer[]) {
 
 async function showSummary(...answers: RouteAnswer[]) {
   answerSummary(...answers);
-  await renderWithProviders(<WeeklySummaryScreen />);
+  await renderWithProviders(<WeeklySummaryScreen onOpenRisk={openRisk} />);
   await findText("Vendas da semana · 30/11 a 06/12");
 }
 
@@ -222,6 +224,17 @@ describe("WeeklySummaryScreen", () => {
       expect(text("Clientes em risco")).toBeOnTheScreen();
       expect(text("3 alto · 4 médio")).toBeOnTheScreen();
       expect(text("Calculado em 30/11/2026")).toBeOnTheScreen();
+      expect(text("Toque para ver o motivo de cada um")).toBeOnTheScreen();
+    });
+
+    it("opens the risk tab when touched", async () => {
+      await showSummary(jsonResponse(weeklySummaryResponse()));
+
+      await userEvent.press(
+        screen.getByRole("button", { name: /^Clientes em risco/ }),
+      );
+
+      expect(openRisk).toHaveBeenCalledTimes(1);
     });
 
     it("says the risk was never calculated instead of showing zeros", async () => {
@@ -233,7 +246,7 @@ describe("WeeklySummaryScreen", () => {
         ),
       );
 
-      expect(text("Risco ainda não calculado")).toBeOnTheScreen();
+      expect(text("O risco ainda não foi calculado.")).toBeOnTheScreen();
       expect(queryText("0 alto · 0 médio")).toBeNull();
     });
   });
@@ -409,11 +422,37 @@ describe("WeeklySummaryScreen", () => {
     });
   });
 
+  describe("without connection", () => {
+    it("keeps the numbers and says when they were fetched", async () => {
+      const now = jest
+        .spyOn(Date, "now")
+        .mockReturnValue(Date.parse("2026-12-08T12:30:00.000Z"));
+      await showSummary(
+        jsonResponse(weeklySummaryResponse()),
+        networkFailure(),
+      );
+
+      now.mockReturnValue(Date.parse("2026-12-08T13:00:00.000Z"));
+      await pullToRefresh();
+
+      expect(
+        await findText(
+          "Sem conexão. Mostrando os números de 08/12/2026 09:30.",
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Sem conexão. Mostrando os números de 08/12/2026 09:30.",
+      );
+      expect(text("R$ 1.125,00")).toBeOnTheScreen();
+      expect(queryText("Não foi possível atualizar os números.")).toBeNull();
+    });
+  });
+
   describe("states", () => {
     it("shows that it is fetching from the portal server", async () => {
       answerSummary(pending());
 
-      await renderWithProviders(<WeeklySummaryScreen />);
+      await renderWithProviders(<WeeklySummaryScreen onOpenRisk={openRisk} />);
 
       expect(
         await findText("Buscando no servidor do portal…"),
@@ -425,7 +464,7 @@ describe("WeeklySummaryScreen", () => {
         jsonResponse(null, { status: 500 }),
         jsonResponse(weeklySummaryResponse()),
       );
-      await renderWithProviders(<WeeklySummaryScreen />);
+      await renderWithProviders(<WeeklySummaryScreen onOpenRisk={openRisk} />);
 
       expect(
         await findText("Não foi possível carregar os números da semana."),
@@ -441,7 +480,7 @@ describe("WeeklySummaryScreen", () => {
     it("shows only the connection message when offline", async () => {
       answerSummary(networkFailure());
 
-      await renderWithProviders(<WeeklySummaryScreen />);
+      await renderWithProviders(<WeeklySummaryScreen onOpenRisk={openRisk} />);
 
       expect(
         await findText(
@@ -457,7 +496,7 @@ describe("WeeklySummaryScreen", () => {
     it("denies access without showing any number", async () => {
       answerSummary(jsonResponse(null, { status: 403 }));
 
-      await renderWithProviders(<WeeklySummaryScreen />);
+      await renderWithProviders(<WeeklySummaryScreen onOpenRisk={openRisk} />);
 
       expect(await findText("Acesso só para a gerência.")).toBeOnTheScreen();
       await waitFor(() =>

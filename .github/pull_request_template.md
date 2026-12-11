@@ -56,6 +56,7 @@ Describe the problem, the chosen behavior, and the solution.
 
 ## Checklist
 
+- [ ] `/citi-understanding-check` ran for this task before the pull request went up.
 - [ ] OpenSpec artifacts were reviewed before implementation.
 - [ ] Every applicable specification scenario has automated test coverage.
 - [ ] Rules R1–R7 hold: routes carry no logic, features stay isolated and are imported through their `index.ts`, nothing calls `fetch` outside `src/services/http`, and no literal hex color is used.

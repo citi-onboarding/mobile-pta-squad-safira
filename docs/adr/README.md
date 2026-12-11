@@ -21,9 +21,10 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 ## Index
 
-| Number                                    | Title                                                      | Status   | Superseded by |
-| ----------------------------------------- | ---------------------------------------------------------- | -------- | ------------- |
-| [0001](0001-session-cookie-in-the-app.md) | Session by the portal's HttpOnly cookie in the manager app | Accepted | —             |
+| Number                                         | Title                                                      | Status   | Superseded by |
+| ---------------------------------------------- | ---------------------------------------------------------- | -------- | ------------- |
+| [0002](0002-last-numbers-kept-on-the-phone.md) | Last numbers kept on the phone until the session ends      | Proposed | —             |
+| [0001](0001-session-cookie-in-the-app.md)      | Session by the portal's HttpOnly cookie in the manager app | Accepted | —             |
 
 <!--
 Add one row per ADR, newest first.

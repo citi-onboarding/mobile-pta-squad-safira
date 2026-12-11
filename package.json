@@ -26,6 +26,7 @@
     "spec:validate": "openspec validate --all --strict --no-interactive",
     "skills:check": "node scripts/check-agent-skills.mjs",
     "skills:sync": "node scripts/check-agent-skills.mjs --sync",
+    "understanding:skip": "node scripts/understanding-check.mjs skip",
     "test:tooling": "node --test \"tests/tooling/**/*.test.mjs\"",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:tooling && pnpm spec:validate && pnpm skills:check",
     "prepare": "husky && node scripts/check-agent-skills.mjs --sync"
@@ -33,7 +34,10 @@
   "dependencies": {
     "@expo-google-fonts/inter": "0.4.2",
     "@expo/metro-runtime": "58.0.18",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@tanstack/query-async-storage-persister": "5.107.1",
     "@tanstack/react-query": "5.107.1",
+    "@tanstack/react-query-persist-client": "5.107.1",
     "expo": "58.1.1",
     "expo-asset": "58.0.21",
     "expo-constants": "58.0.16",

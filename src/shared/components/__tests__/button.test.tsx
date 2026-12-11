@@ -42,6 +42,23 @@ describe("Button", () => {
     expect(screen.getByTestId("btn")).toBeDisabled();
   });
 
+  it("keeps its name for a screen reader while loading", async () => {
+    await renderWithProviders(<Button label="Save" loading />);
+
+    expect(screen.getByRole("button", { name: "Save" })).toBeBusy();
+  });
+
+  it("is read with a longer label when one is given", async () => {
+    await renderWithProviders(
+      <Button label="Save" accessibilityLabel="Save the order 42" />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Save the order 42" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Save")).toBeOnTheScreen();
+  });
+
   it.each([
     ["primary", colors.ink.inverse],
     ["secondary", colors.brand.DEFAULT],
