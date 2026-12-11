@@ -14,7 +14,7 @@ export const KEPT_NUMBERS_STORAGE_KEY = "distrilux-kept-numbers";
 /** Change it when a kept answer changes shape, so the old copy is dropped. */
 export const KEPT_NUMBERS_VERSION = "1";
 
-const KEPT_QUERY_ROOTS = new Set(["weekly-summary", "churn-risk"]);
+const KEPT_QUERY_ROOTS = new Set(["weekly-summary", "churn-risk", "notices"]);
 
 /**
  * A failed refresh keeps its data but carries the failure. The phone keeps
